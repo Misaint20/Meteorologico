@@ -1,0 +1,47 @@
+MAPEO DE PUERTOS (GPIO) DEL ESP32 · ESTACION METEOROLOGICA
+Firmware en central/main (ESP32 clasico, IDF 5.x)
+
+BUS I2C (compartido)
+  SDA .......... GPIO 21
+  SCL .......... GPIO 22
+  Puerto ....... I2C_NUM_0
+  Frecuencia ... 100 kHz
+
+SENSORES
+  BMP280 (presion y temperatura)
+    Interfaz ... I2C
+    Direccion .. 0x76
+    Pines ...... SDA GPIO 21 / SCL GPIO 22
+
+  BH1750 (luminosidad)
+    Interfaz ... I2C
+    Direccion .. 0x23
+    Pines ...... SDA GPIO 21 / SCL GPIO 22
+
+  DHT11 (humedad del aire)
+    Interfaz ... one-wire propio (no I2C)
+    Datos ...... GPIO 4 (pull-up interno activo)
+
+  Sensor de humedad de suelo (analogico)
+    Senal ...... GPIO 34 (ADC1_CH6, solo entrada)
+    Alimentacion VCC conmutada ... GPIO 13 (salida; se enciende solo al medir)
+
+  Anemometro (viento)
+    Senal ...... GPIO 25 (entrada, pull-up, interrupcion por flanco de bajada)
+
+OTROS
+  USB serie (monitor/flash) ... GPIO 1 (TX) / GPIO 3 (RX)
+
+RESUMEN RAPIDO
+  GPIO 4  -> DHT11
+  GPIO 13 -> VCC del sensor de suelo
+  GPIO 21 -> I2C SDA (BMP280 0x76, BH1750 0x23)
+  GPIO 22 -> I2C SCL (BMP280 0x76, BH1750 0x23)
+  GPIO 25 -> Anemometro
+  GPIO 34 -> Senal analogica del suelo (ADC1_CH6)
+
+Notas
+  - El ESP32 no usa pines para el Wi-Fi: la conexion STA y el punto de acceso (AP)
+    funcionan por radio, no consumen GPIO.
+  - GPIO 34 es solo entrada y no tiene pull-up interno: no sirve para salidas.
+  - GPIO 13 alimenta el suelo     por pulsos para evitar la electrolisis de la sonda.

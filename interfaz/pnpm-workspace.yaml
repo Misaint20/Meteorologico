@@ -1,0 +1,13 @@
+allowBuilds:
+  core-js: set this to true or false
+  esbuild: true
+  lightningcss: true
+minimumReleaseAgeExclude:
+  - '@tanstack/query-core@5.108.3'
+  - '@tanstack/query-devtools@5.108.3'
+  - '@tanstack/react-query-devtools@5.108.3'
+  - '@tanstack/react-query@5.108.3'
+  - '@tanstack/react-store@0.11.4'
+  - '@tanstack/store@0.11.3'
+packages:
+  - .

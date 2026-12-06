@@ -1,0 +1,57 @@
+menu "Estación meteorológica"
+
+    config ESTACION_ID
+        string "Identificador de la estación"
+        default "estacion-01"
+
+    config ESTACION_WIFI_SSID
+        string "SSID de la red Wi-Fi"
+        default "TU_SSID"
+
+    config ESTACION_WIFI_PASSWORD
+        string "Contraseña del Wi-Fi"
+        default "TU_PASSWORD"
+
+    config ESTACION_SERVER_URL
+        string "URL del endpoint de telemetría"
+        default "http://192.168.1.100:3000/api/weather"
+
+    config ESTACION_API_KEY
+        string "Clave compartida (cabecera x-station-key)"
+        default "cambia-esta-clave"
+
+    config ESTACION_HTTP_TIMEOUT_MS
+        int "Timeout HTTP (ms)"
+        default 6000
+        range 1000 30000
+
+    config ESTACION_AP_ACTIVO
+        bool "Activar el punto de acceso al arrancar"
+        default y
+        help
+            El punto de acceso expone el panel web y /api/weather en 192.168.4.1.
+            Se puede activar o desactivar en caliente desde el panel.
+
+    config ESTACION_AP_PREFIJO
+        string "Prefijo del SSID del punto de acceso"
+        default "Meteo"
+        help
+            El SSID final agrega los dos últimos bytes de la MAC, por ejemplo Meteo-3F7A.
+
+    config ESTACION_AP_PASSWORD
+        string "Contraseña del punto de acceso"
+        default "meteo1234"
+        help
+            Mínimo 8 caracteres; si se deja más corta el punto de acceso se abre sin clave.
+
+    config ESTACION_SUELO_SECO
+        int "Lectura ADC del suelo en seco"
+        default 3200
+        range 0 4095
+
+    config ESTACION_SUELO_MOJADO
+        int "Lectura ADC del suelo saturado"
+        default 1200
+        range 0 4095
+
+endmenu

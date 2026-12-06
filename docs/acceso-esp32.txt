@@ -1,0 +1,47 @@
+DATOS DE CONEXION AL ESP32 · PANEL WEB
+Sacados de central/sdkconfig, Kconfig.projbuild y central/main/net
+
+1) POR PUNTO DE ACCESO (sin internet, el ESP32 crea su propia red)
+   Red (SSID) ....... Meteo-XXXX
+                      Las X son los 2 ultimos bytes de la MAC en hex, por ejemplo Meteo-3F7A.
+                      Aparece en el monitor serie al arrancar.
+   Contrasena ....... meteo1234        (CONFIG_ESTACION_AP_PASSWORD)
+   IP del ESP32 ..... 192.168.4.1
+   Panel web ........ http://192.168.4.1/
+   Datos JSON ....... http://192.168.4.1/api/weather
+   Estado enlace .... http://192.168.4.1/api/estado
+   Redes cercanas ... http://192.168.4.1/api/scan
+
+   Pasos: conectar el movil/PC a la red Meteo-XXXX y abrir http://192.168.4.1/
+   El punto de acceso arranca activo (CONFIG_ESTACION_AP_ACTIVO=y) y se puede
+   apagar o encender desde el propio panel.
+
+2) POR LA RED Wi-Fi NORMAL (modo STA, el ESP32 se conecta a tu router)
+   Red guardada ..... la que tenga en NVS; si no hay, usa CONFIG_ESTACION_WIFI_SSID
+   Valor actual en sdkconfig:
+     SSID ........... TU_SSID        (hay que cambiarlo antes de compilar)
+     Contrasena ..... TU_PASSWORD
+   IP ............... por DHCP; se ve en el panel (campo IP) o en el monitor serie
+   Panel web ........ http://<IP_DEL_ESP32>/
+   Datos JSON ....... http://<IP_DEL_ESP32>/api/weather
+
+   La red se puede cambiar sin recompilar desde el panel: seccion de redes,
+   escanear, elegir SSID, escribir contrasena y guardar (queda en NVS).
+
+3) DESDE LA WEB (interfaz TanStack)
+   Opciones dev ..... http://localhost:3000/?dev=1
+                      (o 5 toques sobre el nombre de la estacion)
+   Fuente directa ... IP por defecto 192.168.4.1; el panel dev detecta la IP
+                      automaticamente o permite escribirla y probarla.
+
+4) DATOS QUE ENVIA EL FIRMWARE (para depurar)
+   Endpoint destino . CONFIG_ESTACION_SERVER_URL
+                      por defecto http://192.168.1.100:3000/api/weather
+   Cabecera ......... x-station-key: cambia-esta-clave
+   Estacion ......... estacion-01
+   Frecuencia ....... una muestra cada 2 segundos
+
+Notas
+   - Si el punto de acceso esta apagado, la unica entrada es la IP de la red normal.
+   - La contrasena del AP necesita 8 caracteres o mas; si es mas corta la red queda abierta.
+   - En modo AP+STA el ESP32 puede estar en tu router y ademas ofrecer Meteo-XXXX.

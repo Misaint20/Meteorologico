@@ -1,0 +1,92 @@
+02 00009000 00006000
+IJ  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00177000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=259cch (154060) map
+I (132) esp_image: segment 1: paddr=000359f4 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (139) esp_image: segment 2: paddr=0003a0c4 vaddr=40080000 size=05f54h ( 24404) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=affd0h (720848) map
+I (407) esp_image: segment 4: paddr=000efff8 vaddr=40085f54 size=10cb4h ( 68788) load
+I (435) esp_image: segment 5: paddr=00100cb4 vaddr=50000000 size=00028h (    40) load
+I (447) boot: Loaded app from partition at offset 0x10000
+I (453) cpu_start: Multicore app
+I (461) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (462) cpu_start: Pro cpu start user code
+I (462) cpu_start: cpu freq: 160000000 Hz
+I (464) app_init: Application information:
+I (467) app_init: Project name:     central
+I (471) app_init: App version:      1
+I (475) app_init: Compile time:     Nov 22 2026 19:10:19
+I (480) app_init: ELF file SHA256:  2c41bd792...
+I (484) app_init: ESP-IDF:          v6.1.1
+I (488) efuse_init: Min chip rev:     v0.0
+I (492) efuse_init: Max chip rev:     v3.99
+I (496) efuse_init: Chip rev:         v1.0
+I (500) heap_init: Initializing. RAM available for dynamic allocation:
+I (506) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (511) heap_init: At 3FFBAD70 len 00025290 (148 KiB): DRAM
+I (516) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (521) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (527) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+I (534) spi_flash: detected chip: generic
+I (536) spi_flash: flash io: dio
+W (539) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (551) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (562) main_task: Started on CPU0
+I (562) main_task: Calling app_main()
+I (562) estacion: estación "estacion-01" arrancando
+I (582) config: sin ajustes guardados, usando valores de fábrica
+I (592) wifi:wifi driver task: 3ffc32ec, prio:23, stack:6656, core=0
+I (592) wifi:wifi firmware version: 5bb751d
+I (592) wifi:wifi certification version: v7.0
+I (592) wifi:config NVS flash: enabled
+I (592) wifi:config nano formatting: disabled
+I (602) wifi:Init data frame dynamic rx buffer num: 32
+I (602) wifi:Init static rx mgmt buffer num: 5
+I (612) wifi:Init management short buffer num: 32
+I (612) wifi:Init dynamic tx buffer num: 32
+I (622) wifi:Init static rx buffer size: 1600
+I (622) wifi:Init static rx buffer num: 10
+I (622) wifi:Init dynamic rx buffer num: 32
+I (632) wifi_init: rx ba win: 6
+I (632) wifi_init: accept mbox: 6
+I (632) wifi_init: tcpip mbox: 32
+I (642) wifi_init: udp mbox: 6
+I (642) wifi_init: tcp mbox: 6
+I (642) wifi_init: tcp tx win: 5760
+I (642) wifi_init: tcp rx win: 5760
+I (652) wifi_init: tcp mss: 1440
+I (652) wifi_init: WiFi IRAM OP enabled
+I (652) wifi_init: WiFi RX IRAM OP enabled
+W (662) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (932) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1002) wifi:mode : sta (10:52:1c:74:7d:10) + softAP (10:52:1c:74:7d:11)
+I (1012) wifi:enable tsf
+I (1012) wifi:Total power save buffer number: 16
+I (1012) wifi:Init max length of beacon: 752/752
+I (1022) wifi:Init max length of beacon: 752/752
+I (1022) wifi: conectando a "TU_SSID"
+I (1022) telemetria: endpoint http://192.168.1.100:3000/api/weather
+I (1022) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (1032) wifi: punto de acceso "Meteo-7D11" disponible en 192.168.4.1
+I (1052) http: panel disponible en /
+I (1052) main_task: Returned from app_main()
+I (1052) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+E (1052) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1062) estacion: BMP280 no disponible
+I (1062) dht11: listo en GPIO 4
+E (1062) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1072) estacion: BH1750 no disponible
+I (1072) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1082) anemometro: listo en GPIO 25
+W (3872) wifi: desconectado (razón 201)
+W (3872) wifi: reintento 1 en 1000ms
+W (7722) wifi: desconectado (razón 201)
+W (7722) wifi: reintento 2 en 2000ms
+W (11572) wifi: desconectado (razón 201)
+W (11572) wifi: reintento 3 en 4000ms
+W (15422) wifi: desconectado (razón 201)
+W (15422) wifi: reintento 4 en 8000ms
+W (19272) wifi: desconectado (razón 201)
+W (19272) wifi: reintento 5 en 16000ms
+W (23122) wifi: desconectado (razón 201)
+W (23122) wifi: reintento 6 en 32000ms
