@@ -11,9 +11,16 @@
 
 static const char *TAG = "dht11";
 
-/* La trama es sensible a jitter: la sección crítica evita que el scheduler
- * alargue la medida de los pulsos de 26-70 us. */
+/* La trama es sensible al jitter: con las interrupciones enmascaradas el
+ * scheduler y el Wi-Fi no alargan la medida de los pulsos de 26-70 us. */
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
+
+/* Un DHT11 real contesta casi siempre; se reintenta antes de darlo por perdido. */
+#define DHT11_INTENTOS 3
+#define DHT11_REPOSO_MS 20
+
+/* Un aviso por episodio, no uno cada 2 s. */
+static bool s_ya_aviso;
 
 esp_err_t dht11_init(void) {
     gpio_config_t cfg = {
@@ -27,6 +34,8 @@ esp_err_t dht11_init(void) {
         ESP_LOGE(TAG, "gpio_config: %s", esp_err_to_name(err));
         return err;
     }
+    /* Sin esto el sensor no se distingue de un pin al aire hasta la primera lectura. */
+    gpio_set_pull_mode(DHT11_GPIO, GPIO_PULLUP_ONLY);
     ESP_LOGI(TAG, "listo en GPIO %d", DHT11_GPIO);
     return ESP_OK;
 }
@@ -35,15 +44,13 @@ static esp_err_t esperar_nivel(int nivel, uint32_t timeout_us) {
     int64_t limite = esp_timer_get_time() + timeout_us;
     while (gpio_get_level(DHT11_GPIO) != nivel) {
         if (esp_timer_get_time() > limite) return ESP_ERR_TIMEOUT;
-        esp_rom_delay_us(1);
     }
     return ESP_OK;
 }
 
-esp_err_t dht11_leer(float *humedad_pct, float *temperatura_c) {
-    uint8_t datos[5] = {0};
-
-    gpio_set_level(DHT11_GPIO, 1);
+/* Pulso de arranque y trama completa; el sensor ya respondió antes. */
+static esp_err_t leer_trama(uint8_t datos[5]) {
+    gpio_set_level(DHT11_GPIO, 0);
     gpio_set_direction(DHT11_GPIO, GPIO_MODE_OUTPUT);
     gpio_set_level(DHT11_GPIO, 0);
     vTaskDelay(pdMS_TO_TICKS(20));
@@ -51,38 +58,70 @@ esp_err_t dht11_leer(float *humedad_pct, float *temperatura_c) {
     gpio_set_direction(DHT11_GPIO, GPIO_MODE_INPUT);
     gpio_set_pull_mode(DHT11_GPIO, GPIO_PULLUP_ONLY);
 
-    if (esperar_nivel(0, 120) != ESP_OK) return ESP_ERR_TIMEOUT;
-    if (esperar_nivel(1, 120) != ESP_OK) return ESP_ERR_TIMEOUT;
-    if (esperar_nivel(0, 120) != ESP_OK) return ESP_ERR_TIMEOUT;
-
     esp_err_t estado = ESP_OK;
+
+    /* Respuesta (80/80 us) y los 40 bits: nada de delays dentro de la sección
+     * crítica, solo sondeo del pin y marcas de tiempo. */
     portENTER_CRITICAL(&s_mux);
-    for (int i = 0; i < 40; i++) {
-        if (esperar_nivel(1, 80) != ESP_OK) {
-            estado = ESP_ERR_TIMEOUT;
-            break;
+    if (esperar_nivel(0, 120) != ESP_OK) {
+        estado = ESP_ERR_TIMEOUT;
+    } else if (esperar_nivel(1, 120) != ESP_OK) {
+        estado = ESP_ERR_TIMEOUT;
+    } else if (esperar_nivel(0, 120) != ESP_OK) {
+        estado = ESP_ERR_TIMEOUT;
+    } else {
+        for (int i = 0; i < 40; i++) {
+            if (esperar_nivel(1, 80) != ESP_OK) {
+                estado = ESP_ERR_TIMEOUT;
+                break;
+            }
+            int64_t inicio = esp_timer_get_time();
+            if (esperar_nivel(0, 100) != ESP_OK) {
+                estado = ESP_ERR_TIMEOUT;
+                break;
+            }
+            int64_t duracion = esp_timer_get_time() - inicio;
+            datos[i / 8] <<= 1;
+            if (duracion > 45) datos[i / 8] |= 1;
         }
-        int64_t inicio = esp_timer_get_time();
-        if (esperar_nivel(0, 100) != ESP_OK) {
-            estado = ESP_ERR_TIMEOUT;
-            break;
-        }
-        int64_t duracion = esp_timer_get_time() - inicio;
-        datos[i / 8] <<= 1;
-        if (duracion > 45) datos[i / 8] |= 1;
     }
     portEXIT_CRITICAL(&s_mux);
 
-    if (estado != ESP_OK) return estado;
+    return estado;
+}
 
-    uint8_t suma = (uint8_t)(datos[0] + datos[1] + datos[2] + datos[3]);
-    if (suma != datos[4]) {
-        ESP_LOGW(TAG, "checksum 0x%02X != 0x%02X", suma, datos[4]);
-        return ESP_ERR_INVALID_CRC;
+esp_err_t dht11_leer(float *humedad_pct, float *temperatura_c) {
+    esp_err_t estado = ESP_ERR_TIMEOUT;
+
+    for (int intento = 0; intento < DHT11_INTENTOS; intento++) {
+        uint8_t datos[5] = {0};
+        estado = leer_trama(datos);
+        if (estado != ESP_OK) {
+            vTaskDelay(pdMS_TO_TICKS(DHT11_REPOSO_MS));
+            continue;
+        }
+
+        uint8_t suma = (uint8_t)(datos[0] + datos[1] + datos[2] + datos[3]);
+        if (suma != datos[4]) {
+            estado = ESP_ERR_INVALID_CRC;
+            continue;
+        }
+
+        if (s_ya_aviso) {
+            s_ya_aviso = false;
+            ESP_LOGI(TAG, "conectado: %.1f %% de humedad", datos[0] + datos[1] * 0.1f);
+        }
+
+        *humedad_pct = (float)datos[0] + (float)datos[1] * 0.1f;
+        *temperatura_c = (float)(datos[2] & 0x7F) + (float)datos[3] * 0.1f;
+        if (datos[2] & 0x80) *temperatura_c = -*temperatura_c;
+        return ESP_OK;
     }
 
-    *humedad_pct = (float)datos[0] + (float)datos[1] * 0.1f;
-    *temperatura_c = (float)(datos[2] & 0x7F) + (float)datos[3] * 0.1f;
-    if (datos[2] & 0x80) *temperatura_c = -*temperatura_c;
-    return ESP_OK;
+    if (!s_ya_aviso) {
+        s_ya_aviso = true;
+        ESP_LOGW(TAG, "sin respuesta en GPIO %d (%s): revisa alimentación y el pin de datos",
+                 DHT11_GPIO, esp_err_to_name(estado));
+    }
+    return estado;
 }

@@ -19,6 +19,9 @@ void wifi_ssid_actual(char *destino, size_t largo);
 /* IP de la estación en la red local; cadena vacía si no hay enlace. */
 void wifi_ip_actual(char *destino, size_t largo);
 
+/* IP real del punto de acceso; cadena vacía si el AP no tiene dirección. */
+void wifi_ap_ip(char *destino, size_t largo);
+
 /* Activa o desactiva el punto de acceso sin reiniciar el equipo. */
 esp_err_t wifi_aplicar_ap(bool activo);
 

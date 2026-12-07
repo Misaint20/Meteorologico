@@ -14,7 +14,9 @@
 static const char *TAG = "wifi";
 
 #define BIT_CONECTADO BIT0
-#define MAX_REINTENTOS 8
+
+/* 1+2+4+8+16 s: unos 31 s de reintentos y la red se da por perdida. */
+#define MAX_INTENTOS 5
 
 static EventGroupHandle_t s_eventos = NULL;
 static TimerHandle_t s_timer_reintento = NULL;
@@ -22,34 +24,68 @@ static esp_netif_t *s_netif_ap = NULL;
 static volatile int s_reintentos = 0;
 static volatile bool s_conectado = false;
 static bool s_iniciado = false;
+static bool s_sta_configurada = false;
+
+static void copiar_ip(const char *ifkey, char *destino, size_t largo) {
+    destino[0] = '\0';
+    esp_netif_t *netif = esp_netif_get_handle_from_ifkey(ifkey);
+    if (!netif) return;
+
+    esp_netif_ip_info_t info;
+    if (esp_netif_get_ip_info(netif, &info) != ESP_OK || info.ip.addr == 0) return;
+    esp_ip4addr_ntoa(&info.ip, destino, (int)largo);
+}
+
+/* Cada esp_wifi_connect() deja el AP sin responder mientras escanea. */
+static bool puede_conectar(void) {
+    return s_sta_configurada && s_reintentos < MAX_INTENTOS;
+}
+
+/* Con el AP encendido se usa AP+STA porque el escaneo del panel necesita STA. */
+static wifi_mode_t modo_para(bool ap_activo) {
+    if (ap_activo || !s_sta_configurada) return WIFI_MODE_APSTA;
+    return WIFI_MODE_STA;
+}
 
 static void programar_reintento(void) {
-    int intento = ++s_reintentos;
-    if (intento > MAX_REINTENTOS) {
-        ESP_LOGE(TAG, "sin conexión tras %d intentos, backoff máximo", MAX_REINTENTOS);
-        intento = MAX_REINTENTOS;
+    if (!s_sta_configurada) return;
+
+    if (!puede_conectar()) {
+        ESP_LOGW(TAG, "red \"%s\" sin respuesta; dejo de reintentar (guarda otra red en el panel)",
+                 cfg_wifi_ssid());
+        return;
     }
+
+    int intento = ++s_reintentos;
     uint32_t espera_ms = 1000u << (intento - 1);
-    if (espera_ms > 60000u) espera_ms = 60000u;
-    ESP_LOGW(TAG, "reintento %d en %ums", intento, espera_ms);
+    ESP_LOGW(TAG, "reintento %d/%d en %ums", intento, MAX_INTENTOS, espera_ms);
     if (s_timer_reintento) xTimerStart(s_timer_reintento, 0);
 }
 
 static void al_expirar_reintento(TimerHandle_t timer) {
     (void)timer;
-    esp_wifi_connect();
+    /* El temporizador solo se arma cuando queda presupuesto. */
+    if (s_sta_configurada) esp_wifi_connect();
 }
 
 static void manejador_eventos(void *arg, esp_event_base_t base, int32_t id, void *datos) {
     (void)arg;
 
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
-        esp_wifi_connect();
+        if (puede_conectar()) esp_wifi_connect();
         return;
     }
 
     if (base == WIFI_EVENT && id == WIFI_EVENT_AP_START) {
-        ESP_LOGI(TAG, "punto de acceso \"%s\" disponible en 192.168.4.1", cfg_ap_ssid());
+        char ip[16] = {0};
+        copiar_ip("WIFI_AP_DEF", ip, sizeof(ip));
+        ESP_LOGI(TAG, "punto de acceso \"%s\" disponible en http://%s/",
+                 cfg_ap_ssid(), ip[0] ? ip : "192.168.4.1");
+        return;
+    }
+
+    if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
+        ESP_LOGI(TAG, "cliente conectado al punto de acceso");
         return;
     }
 
@@ -68,6 +104,7 @@ static void manejador_eventos(void *arg, esp_event_base_t base, int32_t id, void
         esp_ip4addr_ntoa(&evento->ip_info.ip, ip, sizeof(ip));
         s_conectado = true;
         s_reintentos = 0;
+        if (s_timer_reintento) xTimerStop(s_timer_reintento, 0);
         xEventGroupSetBits(s_eventos, BIT_CONECTADO);
         ESP_LOGI(TAG, "conectado a \"%s\" con IP %s", cfg_wifi_ssid(), ip);
     }
@@ -118,16 +155,29 @@ esp_err_t wifi_conectar(void) {
     ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID, manejador_eventos, NULL, NULL));
     ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT, IP_EVENT_STA_GOT_IP, manejador_eventos, NULL, NULL));
 
+    s_sta_configurada = cfg_wifi_configurada();
+    if (!s_sta_configurada) {
+        ESP_LOGW(TAG, "sin red guardada; el panel queda en el AP \"%s\" (http://192.168.4.1/)",
+                 cfg_ap_ssid());
+    }
+
     wifi_config_t ap;
     configurar_ap(&ap);
 
-    ESP_ERROR_CHECK(esp_wifi_set_mode(cfg_ap_activo() ? WIFI_MODE_APSTA : WIFI_MODE_STA));
-    aplicar_configuracion_sta();
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
+    wifi_mode_t modo = modo_para(cfg_ap_activo());
+    ESP_ERROR_CHECK(esp_wifi_set_mode(modo));
+
+    if (s_sta_configurada) aplicar_configuracion_sta();
+
+    if (modo != WIFI_MODE_STA) {
+        esp_err_t err_ap = esp_wifi_set_config(WIFI_IF_AP, &ap);
+        if (err_ap != ESP_OK) ESP_LOGE(TAG, "esp_wifi_set_config(AP): %s", esp_err_to_name(err_ap));
+    }
+
     ESP_ERROR_CHECK(esp_wifi_start());
 
     s_iniciado = true;
-    ESP_LOGI(TAG, "conectando a \"%s\"", cfg_wifi_ssid());
+    if (s_sta_configurada) ESP_LOGI(TAG, "conectando a \"%s\"", cfg_wifi_ssid());
     return ESP_OK;
 }
 
@@ -151,13 +201,11 @@ void wifi_ssid_actual(char *destino, size_t largo) {
 }
 
 void wifi_ip_actual(char *destino, size_t largo) {
-    destino[0] = '\0';
-    esp_netif_t *netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");
-    if (!netif) return;
+    copiar_ip("WIFI_STA_DEF", destino, largo);
+}
 
-    esp_netif_ip_info_t info;
-    if (esp_netif_get_ip_info(netif, &info) != ESP_OK || info.ip.addr == 0) return;
-    esp_ip4addr_ntoa(&info.ip, destino, (int)largo);
+void wifi_ap_ip(char *destino, size_t largo) {
+    copiar_ip("WIFI_AP_DEF", destino, largo);
 }
 
 esp_err_t wifi_aplicar_ap(bool activo) {
@@ -166,13 +214,14 @@ esp_err_t wifi_aplicar_ap(bool activo) {
     wifi_config_t ap;
     configurar_ap(&ap);
 
-    esp_err_t err = esp_wifi_set_mode(activo ? WIFI_MODE_APSTA : WIFI_MODE_STA);
+    wifi_mode_t modo = modo_para(activo);
+    esp_err_t err = esp_wifi_set_mode(modo);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "esp_wifi_set_mode: %s", esp_err_to_name(err));
         return err;
     }
 
-    if (activo) {
+    if (modo != WIFI_MODE_STA) {
         err = esp_wifi_set_config(WIFI_IF_AP, &ap);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "esp_wifi_set_config(AP): %s", esp_err_to_name(err));
@@ -180,18 +229,32 @@ esp_err_t wifi_aplicar_ap(bool activo) {
         }
     }
 
-    if (!s_conectado) esp_wifi_connect();
-    ESP_LOGI(TAG, "punto de acceso %s", activo ? "activado" : "desactivado");
+    if (!s_conectado && puede_conectar()) esp_wifi_connect();
+    ESP_LOGI(TAG, "punto de acceso %s", modo != WIFI_MODE_STA ? "activado" : "desactivado");
     return ESP_OK;
 }
 
 esp_err_t wifi_reconectar(void) {
     if (!s_iniciado) return ESP_ERR_INVALID_STATE;
 
+    /* Guardar una red vuelve a habilitar los intentos de conexión. */
     s_reintentos = 0;
+    s_sta_configurada = cfg_wifi_configurada();
+    if (!s_sta_configurada) {
+        ESP_LOGW(TAG, "el SSID guardado no sirve para conectar");
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    esp_err_t err = esp_wifi_set_mode(modo_para(cfg_ap_activo()));
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "esp_wifi_set_mode: %s", esp_err_to_name(err));
+        return err;
+    }
+
     esp_wifi_disconnect();
     aplicar_configuracion_sta();
-    esp_err_t err = esp_wifi_connect();
+
+    err = esp_wifi_connect();
     ESP_LOGI(TAG, "reaplicando red \"%s\" (%s)", cfg_wifi_ssid(), esp_err_to_name(err));
     return err;
 }

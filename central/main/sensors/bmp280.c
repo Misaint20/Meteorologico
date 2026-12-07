@@ -34,6 +34,7 @@ typedef struct {
 
 static calibracion_t s_cal;
 static bool s_listo = false;
+static bool s_ya_aviso = false;
 
 static esp_err_t leer_calibracion(void) {
     uint8_t d[24];
@@ -60,11 +61,13 @@ esp_err_t bmp280_init(void) {
     uint8_t id = 0;
     esp_err_t err = i2c_bus_leer(BMP280_DIRECCION, REG_ID, &id, 1);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "sin respuesta en 0x%02X: %s", BMP280_DIRECCION, esp_err_to_name(err));
+        if (!s_ya_aviso) ESP_LOGE(TAG, "sin respuesta en 0x%02X: %s", BMP280_DIRECCION, esp_err_to_name(err));
+        s_ya_aviso = true;
         return err;
     }
     if (id != 0x58 && id != 0x60) {
-        ESP_LOGE(TAG, "chip id inesperado 0x%02X (se esperaba 0x58)", id);
+        if (!s_ya_aviso) ESP_LOGE(TAG, "chip id inesperado 0x%02X (se esperaba 0x58)", id);
+        s_ya_aviso = true;
         return ESP_ERR_NOT_FOUND;
     }
 
@@ -86,6 +89,7 @@ esp_err_t bmp280_init(void) {
 
     vTaskDelay(pdMS_TO_TICKS(50));
     s_listo = true;
+    s_ya_aviso = false;
     ESP_LOGI(TAG, "iniciado (chip 0x%02X)", id);
     return ESP_OK;
 }

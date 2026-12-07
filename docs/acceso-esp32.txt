@@ -35,13 +35,45 @@ Sacados de central/sdkconfig, Kconfig.projbuild y central/main/net
                       automaticamente o permite escribirla y probarla.
 
 4) DATOS QUE ENVIA EL FIRMWARE (para depurar)
-   Endpoint destino . CONFIG_ESTACION_SERVER_URL
+   Endpoint destino . CONFIG_ESTACION_SERVER_URL (valor inicial)
                       por defecto http://192.168.1.100:3000/api/weather
+                      Se cambia SIN recompilar desde el panel, tarjeta
+                      "Servidor de telemetria": escribe http://IP_DE_TU_PC:3000/api/weather
+                      y pulsa Guardar servidor (queda en NVS). Solo http://.
+                      La IP actual se ve en /api/estado, campo "servidor".
    Cabecera ......... x-station-key: cambia-esta-clave
    Estacion ......... estacion-01
    Frecuencia ....... una muestra cada 2 segundos
+
+   OJO: mientras CONFIG_ESTACION_SERVER_URL siga siendo la URL de ejemplo
+   (http://192.168.1.100:3000/api/weather) el firmware NO envía telemetría, y
+   el monitor solo muestra "endpoint de ejemplo ...; sin telemetria hasta
+   cambiar CONFIG_ESTACION_SERVER_URL". Si se pone una URL real y el servidor
+   no responde, tras 3 fallos se reintenta cada 30 s (no en bucle) y se avisa
+   una sola vez con "servidor de telemetria sin respuesta".
+
+5) SI TE CONECTAS AL AP PERO NO ABRE 192.168.4.1
+   - Mira el monitor serie (idf.py monitor). Al arrancar debe salir:
+       wifi: punto de acceso "Meteo-XXXX" disponible en http://192.168.4.1/
+       http: panel disponible en http://192.168.4.1/ (AP "Meteo-XXXX") ...
+     y al conectar el telefono:
+       wifi: cliente conectado al punto de acceso
+     Si falta el segundo mensaje, el telefono no completo la asociacion o no
+     recibio IP por DHCP: olvida la red en el telefono y vuelve a entrar.
+   - Si ves "reintento 1/5 ... reintento 5/5" y luego "red \"X\" sin respuesta;
+     dejo de reintentar", habia una red guardada que no responde. Se reintenta
+     5 veces (1+2+4+8+16 s, unos 31 s) y despues se deja: el AP queda libre y
+     responde. Escribe la red correcta en el panel para volver a intentarlo.
+   - En iPhone/Android desactiva los datos moviles si el navegador insiste en
+     buscar en internet, y escribe la IP completa: http://192.168.4.1/
+   - El puerto es el 80; si escribes :8080 o https:// no habra respuesta.
 
 Notas
    - Si el punto de acceso esta apagado, la unica entrada es la IP de la red normal.
    - La contrasena del AP necesita 8 caracteres o mas; si es mas corta la red queda abierta.
    - En modo AP+STA el ESP32 puede estar en tu router y ademas ofrecer Meteo-XXXX.
+   - Mientras el SSID guardado siga siendo TU_SSID (el de fabrica) el firmware NO
+     intenta conectar a ninguna red: se queda con el AP estable para que el panel
+     siempre responda. Al guardar una red real desde el panel pasa a AP+STA.
+   - No se puede apagar el AP si no hay una red guardada (el panel responde 400);
+     asi el equipo no queda inalcanzable.

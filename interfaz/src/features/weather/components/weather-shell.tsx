@@ -20,7 +20,14 @@ const VENTANA_TOQUES_MS = 2500;
 
 export function PanelEstacion() {
 	const { fuente, actualizar } = useFuenteDatos();
-	const { ultima, historial, conectado, latencia } = useFlujoClima(fuente);
+	const seguirEstacion = useCallback(
+		(ip: string) => actualizar({ modo: "directo", ip }),
+		[actualizar],
+	);
+	const { ultima, historial, conectado, latencia } = useFlujoClima(
+		fuente,
+		seguirEstacion,
+	);
 	const [devAbierto, setDevAbierto] = useState(false);
 	const [sinEnlaceVisible, setSinEnlaceVisible] = useState(false);
 	const toques = useRef<number[]>([]);

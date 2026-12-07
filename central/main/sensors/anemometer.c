@@ -11,6 +11,9 @@ static const char *TAG = "anemometro";
 static volatile uint32_t s_pulsos = 0;
 static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 
+/* Hasta el primer pulso no se puede afirmar que el reed esté conectado. */
+static bool s_confirmado = false;
+
 static void IRAM_ATTR isr_pulso(void *arg) {
     (void)arg;
     s_pulsos++;
@@ -51,5 +54,10 @@ uint32_t anemometro_pulsos_y_reiniciar(void) {
     pulsos = s_pulsos;
     s_pulsos = 0;
     taskEXIT_CRITICAL(&s_mux);
+    if (pulsos > 0) s_confirmado = true;
     return pulsos;
+}
+
+bool anemometro_confirmado(void) {
+    return s_confirmado;
 }

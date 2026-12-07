@@ -1,9 +1,17 @@
 MAPEO DE PUERTOS (GPIO) DEL ESP32 · ESTACION METEOROLOGICA
 Firmware en central/main (ESP32 clasico, IDF 5.x)
 
+ETIQUETAS D# DE LA PLACA
+  Muchas placas DevKit serigrafian los pines como D4, D21, D34... En las de 30
+  pines (DOIT DevKit v1, NodeMCU-32S) la etiqueta D<n> corresponde al GPIO <n>.
+  El firmware y este documento usan el numero de GPIO porque es el que aparece
+  en la hoja de datos y en el codigo; si tu placa esta rotulada con D#, busca
+  el mismo numero (D21 = GPIO 21). En ESP32-S2/S3/C3 la serigrafia no siempre
+  coincide: guiate por la tabla impresa en tu placa.
+
 BUS I2C (compartido)
-  SDA .......... GPIO 21
-  SCL .......... GPIO 22
+  SDA .......... GPIO 21 (D21)
+  SCL .......... GPIO 22 (D22)
   Puerto ....... I2C_NUM_0
   Frecuencia ... 100 kHz
 
@@ -11,37 +19,40 @@ SENSORES
   BMP280 (presion y temperatura)
     Interfaz ... I2C
     Direccion .. 0x76
-    Pines ...... SDA GPIO 21 / SCL GPIO 22
+    Pines ...... SDA GPIO 21 (D21) / SCL GPIO 22 (D22)
 
   BH1750 (luminosidad)
     Interfaz ... I2C
     Direccion .. 0x23
-    Pines ...... SDA GPIO 21 / SCL GPIO 22
+    Pines ...... SDA GPIO 21 (D21) / SCL GPIO 22 (D22)
 
   DHT11 (humedad del aire)
     Interfaz ... one-wire propio (no I2C)
-    Datos ...... GPIO 4 (pull-up interno activo)
+    Datos ...... GPIO 4 (D4, pull-up interno activo)
 
   Sensor de humedad de suelo (analogico)
-    Senal ...... GPIO 34 (ADC1_CH6, solo entrada)
-    Alimentacion VCC conmutada ... GPIO 13 (salida; se enciende solo al medir)
+    Senal ...... GPIO 34 (D34, ADC1_CH6, solo entrada)
+    Alimentacion VCC conmutada ... GPIO 13 (D13, salida; se enciende solo al medir)
 
   Anemometro (viento)
-    Senal ...... GPIO 25 (entrada, pull-up, interrupcion por flanco de bajada)
+    Senal ...... GPIO 25 (D25, entrada, pull-up, interrupcion por flanco de bajada)
 
 OTROS
   USB serie (monitor/flash) ... GPIO 1 (TX) / GPIO 3 (RX)
 
 RESUMEN RAPIDO
-  GPIO 4  -> DHT11
-  GPIO 13 -> VCC del sensor de suelo
-  GPIO 21 -> I2C SDA (BMP280 0x76, BH1750 0x23)
-  GPIO 22 -> I2C SCL (BMP280 0x76, BH1750 0x23)
-  GPIO 25 -> Anemometro
-  GPIO 34 -> Senal analogica del suelo (ADC1_CH6)
+  D4  (GPIO 4)  -> DHT11
+  D13 (GPIO 13) -> VCC del sensor de suelo
+  D21 (GPIO 21) -> I2C SDA (BMP280 0x76, BH1750 0x23)
+  D22 (GPIO 22) -> I2C SCL (BMP280 0x76, BH1750 0x23)
+  D25 (GPIO 25) -> Anemometro
+  D34 (GPIO 34) -> Senal analogica del suelo (ADC1_CH6)
 
 Notas
   - El ESP32 no usa pines para el Wi-Fi: la conexion STA y el punto de acceso (AP)
     funcionan por radio, no consumen GPIO.
   - GPIO 34 es solo entrada y no tiene pull-up interno: no sirve para salidas.
   - GPIO 13 alimenta el suelo     por pulsos para evitar la electrolisis de la sonda.
+  - Los sensores se pueden conectar con la placa encendida: en cada muestra el
+    ESP32 pregunta por la direccion I2C (0x76 / 0x23) y arranca el que contesta;
+    el suelo se comprueba en cada lectura y el anemometro al primer pulso.

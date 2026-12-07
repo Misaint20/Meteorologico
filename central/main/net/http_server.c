@@ -64,6 +64,7 @@ static size_t agregar_escapado(char *destino, size_t largo, size_t pos, const ch
 static esp_err_t responder_json(httpd_req_t *req, const char *cuerpo)
 {
     cabeceras_cors(req);
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, cuerpo);
 }
@@ -71,6 +72,8 @@ static esp_err_t responder_json(httpd_req_t *req, const char *cuerpo)
 static esp_err_t manejar_raiz(httpd_req_t *req)
 {
     cabeceras_cors(req);
+    /* Evita que el móvil muestre un panel de un firmware anterior. */
+    httpd_resp_set_hdr(req, "Cache-Control", "no-store");
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     return httpd_resp_sendstr(req, dashboard_html());
 }
@@ -94,23 +97,29 @@ static esp_err_t manejar_estado(httpd_req_t *req)
     static char cuerpo[480];
     char ssid[33] = {0};
     char ip[16] = {0};
+    char ap_ip[16] = {0};
     char ssid_json[80] = {0};
     char ap_json[80] = {0};
+    char servidor_json[160] = {0};
 
     wifi_ssid_actual(ssid, sizeof(ssid));
     wifi_ip_actual(ip, sizeof(ip));
+    wifi_ap_ip(ap_ip, sizeof(ap_ip));
+    if (ap_ip[0] == '\0')
+        strlcpy(ap_ip, "192.168.4.1", sizeof(ap_ip));
 
     /* El SSID lo elige el usuario: se escapa antes de meterlo en el JSON. */
     ssid_json[agregar_escapado(ssid_json, sizeof(ssid_json), 0, ssid)] = '\0';
     ap_json[agregar_escapado(ap_json, sizeof(ap_json), 0, cfg_ap_ssid())] = '\0';
+    servidor_json[agregar_escapado(servidor_json, sizeof(servidor_json), 0, cfg_server_url())] = '\0';
 
     snprintf(cuerpo, sizeof(cuerpo),
              "{\"conectado\":%s,\"ssid\":\"%s\",\"ip\":\"%s\",\"rssi\":%d,"
-             "\"ap_activo\":%s,\"ap_ssid\":\"%s\",\"ap_ip\":\"192.168.4.1\","
-             "\"uptime\":%lld}",
+             "\"ap_activo\":%s,\"ap_ssid\":\"%s\",\"ap_ip\":\"%s\","
+             "\"servidor\":\"%s\",\"uptime\":%lld}",
              wifi_conectado() ? "true" : "false", ssid_json, ip, (int)wifi_rssi(),
-             cfg_ap_activo() ? "true" : "false", ap_json,
-             (long long)(esp_timer_get_time() / 1000000));
+             (cfg_ap_activo() || !cfg_wifi_configurada()) ? "true" : "false", ap_json, ap_ip,
+             servidor_json, (long long)(esp_timer_get_time() / 1000000));
 
     return responder_json(req, cuerpo);
 }
@@ -269,9 +278,45 @@ static esp_err_t manejar_ap(httpd_req_t *req)
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "falta activo");
     }
 
+    /* Sin red guardada, apagar el AP dejaría el equipo inalcanzable. */
+    if (!activo && !cfg_wifi_configurada())
+    {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "guarda antes una red Wi-Fi");
+    }
+
     s_ap_pendiente = activo;
     s_hay_ap_pendiente = true;
     programar_pendientes(500);
+
+    return responder_json(req, "{\"ok\":true}");
+}
+
+static esp_err_t manejar_servidor(httpd_req_t *req)
+{
+    cabeceras_cors(req);
+
+    char cuerpo[192];
+    if (leer_cuerpo(req, cuerpo, sizeof(cuerpo)) != ESP_OK)
+    {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "cuerpo invalido");
+    }
+
+    char url[129] = {0};
+    if (!extraer_cadena(cuerpo, "url", url, sizeof(url)))
+    {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "falta url");
+    }
+
+    /* Solo HTTP: HTTPS necesitaría certificados y ya no cabe en la partición. */
+    if (strncmp(url, "http://", 7) != 0 || strlen(url) < 12)
+    {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "usa http://IP:puerto/ruta");
+    }
+
+    if (cfg_guardar_servidor(url) != ESP_OK)
+    {
+        return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "no se pudo guardar");
+    }
 
     return responder_json(req, "{\"ok\":true}");
 }
@@ -310,6 +355,7 @@ esp_err_t http_server_iniciar(void)
         {.uri = "/api/scan", .method = HTTP_GET, .handler = manejar_scan},
         {.uri = "/api/wifi", .method = HTTP_POST, .handler = manejar_wifi},
         {.uri = "/api/ap", .method = HTTP_POST, .handler = manejar_ap},
+        {.uri = "/api/servidor", .method = HTTP_POST, .handler = manejar_servidor},
         {.uri = "/api/*", .method = HTTP_OPTIONS, .handler = manejar_opciones},
     };
 
@@ -323,6 +369,7 @@ esp_err_t http_server_iniciar(void)
         }
     }
 
-    ESP_LOGI(TAG, "panel disponible en /");
+    ESP_LOGI(TAG, "panel disponible en http://192.168.4.1/ (AP \"%s\") o en http://<ip>/ de la red local",
+             cfg_ap_ssid());
     return ESP_OK;
 }

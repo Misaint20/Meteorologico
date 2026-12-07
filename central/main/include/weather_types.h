@@ -1,5 +1,6 @@
 #pragma once
 
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -27,7 +28,22 @@ typedef struct {
     int64_t uptime_s;
 } lectura_clima_t;
 
-#define LECTURA_VACIA() ((lectura_clima_t){0})
+/* En NAN, no en 0: un cero se publicaría como medida real y el servidor lo rechaza. */
+static inline lectura_clima_t lectura_vacia(void) {
+    return (lectura_clima_t){
+        .temperatura_c = NAN,
+        .presion_hpa = NAN,
+        .humedad_pct = NAN,
+        .lux = NAN,
+        .radiacion_wm2 = NAN,
+        .suelo_pct = NAN,
+        .viento_ms = NAN,
+        .viento_kmh = NAN,
+        .racha_kmh = NAN,
+    };
+}
+
+#define LECTURA_VACIA() lectura_vacia()
 
 static inline void lectura_marcar(lectura_clima_t *l, sensor_bit_t bit) {
     l->sensores_ok |= (uint32_t)bit;

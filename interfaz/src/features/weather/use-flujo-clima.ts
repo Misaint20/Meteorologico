@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pedirEstacion } from "./cliente-esp32";
 import type { ConfigFuente } from "./fuente";
 import { agregarLectura, combinarHistorial, mismaMuestra } from "./historial";
@@ -21,13 +21,35 @@ const ESTADO_INICIAL: EstadoFlujo = {
 };
 const INTERVALO_DIRECTO_MS = 2000;
 
-export function useFlujoClima(fuente: ConfigFuente): EstadoFlujo {
+/** Estación que ve el servidor en la LAN: la IP guardada puede ser la del AP o haber cambiado por DHCP. */
+async function ipEnLaLan(): Promise<string | null> {
+	try {
+		const respuesta = await fetch("/api/descubrir", { cache: "no-store" });
+		if (!respuesta.ok) return null;
+		const datos = (await respuesta.json()) as { dispositivos?: { ip: string }[] };
+		const lista = datos.dispositivos ?? [];
+		return lista.length > 0 ? lista[0].ip : null;
+	} catch {
+		return null;
+	}
+}
+
+export function useFlujoClima(
+	fuente: ConfigFuente,
+	alDetectarIp?: (ip: string) => void,
+): EstadoFlujo {
 	const [estado, setEstado] = useState<EstadoFlujo>(ESTADO_INICIAL);
 	const ip = fuente.modo === "directo" ? fuente.ip : "";
 	const modo = fuente.modo;
 
+	const avisar = useRef(alDetectarIp);
+	useEffect(() => {
+		avisar.current = alDetectarIp;
+	}, [alDetectarIp]);
+
 	useEffect(() => {
 		let activo = true;
+		let buscada = false;
 		setEstado(ESTADO_INICIAL);
 
 		// Recupera lo guardado para que el gráfico sobreviva a recargas y reinicios.
@@ -112,12 +134,20 @@ export function useFlujoClima(fuente: ConfigFuente): EstadoFlujo {
 					};
 				});
 			} catch {
-				if (activo)
-					setEstado((previo) => ({
-						...previo,
-						conectado: false,
-						latencia: null,
-					}));
+				if (!activo) return;
+			setEstado((previo) => ({
+					...previo,
+					conectado: false,
+					latencia: null,
+				}));
+
+				// Una sola búsqueda por sesión: si la IP configurada no responde se
+				// pregunta al servidor cuál es la estación real de esta red.
+				if (!buscada) {
+					buscada = true;
+					const alternativa = await ipEnLaLan();
+					if (activo && alternativa && alternativa !== ip) avisar.current?.(alternativa);
+				}
 			}
 		};
 

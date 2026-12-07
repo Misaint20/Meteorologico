@@ -1,92 +1,725 @@
-02 00009000 00006000
-IJ  1 phy_init         RF data          01 01 0000f000 00001000
-I (63) boot:  2 factory          factory app      00 00 00010000 00177000
-I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=259cch (154060) map
-I (132) esp_image: segment 1: paddr=000359f4 vaddr=3ffb0000 size=046c8h ( 18120) load
-I (139) esp_image: segment 2: paddr=0003a0c4 vaddr=40080000 size=05f54h ( 24404) load
-I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=affd0h (720848) map
-I (407) esp_image: segment 4: paddr=000efff8 vaddr=40085f54 size=10cb4h ( 68788) load
-I (435) esp_image: segment 5: paddr=00100cb4 vaddr=50000000 size=00028h (    40) load
-I (447) boot: Loaded app from partition at offset 0x10000
-I (453) cpu_start: Multicore app
-I (461) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
-I (462) cpu_start: Pro cpu start user code
-I (462) cpu_start: cpu freq: 160000000 Hz
-I (464) app_init: Application information:
-I (467) app_init: Project name:     central
-I (471) app_init: App version:      1
-I (475) app_init: Compile time:     Nov 22 2026 19:10:19
-I (480) app_init: ELF file SHA256:  2c41bd792...
-I (484) app_init: ESP-IDF:          v6.1.1
-I (488) efuse_init: Min chip rev:     v0.0
-I (492) efuse_init: Max chip rev:     v3.99
-I (496) efuse_init: Chip rev:         v1.0
-I (500) heap_init: Initializing. RAM available for dynamic allocation:
-I (506) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
-I (511) heap_init: At 3FFBAD70 len 00025290 (148 KiB): DRAM
-I (516) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
-I (521) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
-I (527) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
-I (534) spi_flash: detected chip: generic
-I (536) spi_flash: flash io: dio
-W (539) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
-W (551) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
-I (562) main_task: Started on CPU0
-I (562) main_task: Calling app_main()
-I (562) estacion: estación "estacion-01" arrancando
-I (582) config: sin ajustes guardados, usando valores de fábrica
-I (592) wifi:wifi driver task: 3ffc32ec, prio:23, stack:6656, core=0
-I (592) wifi:wifi firmware version: 5bb751d
-I (592) wifi:wifi certification version: v7.0
-I (592) wifi:config NVS flash: enabled
-I (592) wifi:config nano formatting: disabled
-I (602) wifi:Init data frame dynamic rx buffer num: 32
-I (602) wifi:Init static rx mgmt buffer num: 5
-I (612) wifi:Init management short buffer num: 32
-I (612) wifi:Init dynamic tx buffer num: 32
-I (622) wifi:Init static rx buffer size: 1600
-I (622) wifi:Init static rx buffer num: 10
-I (622) wifi:Init dynamic rx buffer num: 32
-I (632) wifi_init: rx ba win: 6
-I (632) wifi_init: accept mbox: 6
-I (632) wifi_init: tcpip mbox: 32
-I (642) wifi_init: udp mbox: 6
-I (642) wifi_init: tcp mbox: 6
-I (642) wifi_init: tcp tx win: 5760
-I (642) wifi_init: tcp rx win: 5760
-I (652) wifi_init: tcp mss: 1440
-I (652) wifi_init: WiFi IRAM OP enabled
-I (652) wifi_init: WiFi RX IRAM OP enabled
-W (662) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
-I (932) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
-I (1002) wifi:mode : sta (10:52:1c:74:7d:10) + softAP (10:52:1c:74:7d:11)
-I (1012) wifi:enable tsf
-I (1012) wifi:Total power save buffer number: 16
-I (1012) wifi:Init max length of beacon: 752/752
-I (1022) wifi:Init max length of beacon: 752/752
-I (1022) wifi: conectando a "TU_SSID"
-I (1022) telemetria: endpoint http://192.168.1.100:3000/api/weather
-I (1022) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
-I (1032) wifi: punto de acceso "Meteo-7D11" disponible en 192.168.4.1
-I (1052) http: panel disponible en /
-I (1052) main_task: Returned from app_main()
-I (1052) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
-E (1052) bmp280: sin respuesta en 0x76: ESP_FAIL
-W (1062) estacion: BMP280 no disponible
-I (1062) dht11: listo en GPIO 4
-E (1062) bh1750: sin respuesta en 0x23: ESP_FAIL
-W (1072) estacion: BH1750 no disponible
-I (1072) suelo: listo (ADC1_CH6 / GPIO 34)
-I (1082) anemometro: listo en GPIO 25
-W (3872) wifi: desconectado (razón 201)
-W (3872) wifi: reintento 1 en 1000ms
-W (7722) wifi: desconectado (razón 201)
-W (7722) wifi: reintento 2 en 2000ms
-W (11572) wifi: desconectado (razón 201)
-W (11572) wifi: reintento 3 en 4000ms
-W (15422) wifi: desconectado (razón 201)
-W (15422) wifi: reintento 4 en 8000ms
-W (19272) wifi: desconectado (razón 201)
-W (19272) wifi: reintento 5 en 16000ms
-W (23122) wifi: desconectado (razón 201)
-W (23122) wifi: reintento 6 en 32000ms
+ets Jul 29 2019 12:21:46
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec  6 2026 16:18:44
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 2MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=261dch (156124) map
+I (133) esp_image: segment 1: paddr=00036204 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (140) esp_image: segment 2: paddr=0003a8d4 vaddr=40080000 size=05744h ( 22340) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=b083ch (723004) map
+I (408) esp_image: segment 4: paddr=000f0864 vaddr=40085744 size=114c4h ( 70852) load
+I (437) esp_image: segment 5: paddr=00101d30 vaddr=50000000 size=00028h (    40) load
+I (449) boot: Loaded app from partition at offset 0x10000
+I (455) cpu_start: Multicore app
+I (463) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (464) cpu_start: Pro cpu start user code
+I (464) cpu_start: cpu freq: 160000000 Hz
+I (465) app_init: Application information:
+I (469) app_init: Project name:     central
+I (473) app_init: App version:      9a1dcfa-dirty
+I (478) app_init: Compile time:     Dec  6 2026 16:18:27
+I (483) app_init: ELF file SHA256:  3ac4915fe...
+I (487) app_init: ESP-IDF:          v6.1.1
+I (491) efuse_init: Min chip rev:     v0.0
+I (495) efuse_init: Max chip rev:     v3.99
+I (499) efuse_init: Chip rev:         v3.1
+I (503) heap_init: Initializing. RAM available for dynamic allocation:
+I (509) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (514) heap_init: At 3FFBAE58 len 000251A8 (148 KiB): DRAM
+I (519) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (524) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (530) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+W (537) spi_flash: Detected boya flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_BOYA_CHIP` in menuconfig
+I (548) spi_flash: detected chip: generic
+I (552) spi_flash: flash io: dio
+W (555) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (567) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (578) main_task: Started on CPU0
+I (578) main_task: Calling app_main()
+I (578) estacion: estación "estacion-01" arrancando
+I (608) config: red guardada "INFINITUMA8AF_2.4", servidor http://192.168.1.138:3000/api/weather, panel AP activo
+I (628) wifi:wifi driver task: 3ffc34fc, prio:23, stack:6656, core=0
+I (638) wifi:wifi firmware version: 5bb751d
+I (638) wifi:wifi certification version: v7.0
+I (638) wifi:config NVS flash: enabled
+I (638) wifi:config nano formatting: disabled
+I (648) wifi:Init data frame dynamic rx buffer num: 32
+I (648) wifi:Init static rx mgmt buffer num: 5
+I (648) wifi:Init management short buffer num: 32
+I (658) wifi:Init dynamic tx buffer num: 32
+I (658) wifi:Init static rx buffer size: 1600
+I (668) wifi:Init static rx buffer num: 10
+I (668) wifi:Init dynamic rx buffer num: 32
+I (678) wifi_init: rx ba win: 6
+I (678) wifi_init: accept mbox: 6
+I (678) wifi_init: tcpip mbox: 32
+I (678) wifi_init: udp mbox: 6
+I (688) wifi_init: tcp mbox: 6
+I (688) wifi_init: tcp tx win: 5760
+I (688) wifi_init: tcp rx win: 5760
+I (698) wifi_init: tcp mss: 1440
+I (698) wifi_init: WiFi IRAM OP enabled
+I (698) wifi_init: WiFi RX IRAM OP enabled
+W (708) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (978) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1058) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (1128) wifi:mode : sta (f4:65:0b:d8:75:dc) + softAP (f4:65:0b:d8:75:dd)
+I (1128) wifi:enable tsf
+I (1138) wifi:Total power save buffer number: 16
+I (1138) wifi:Init max length of beacon: 752/752
+I (1138) wifi:Init max length of beacon: 752/752
+I (1138) wifi: conectando a "INFINITUMA8AF_2.4"
+I (1148) telemetria: endpoint http://192.168.1.138:3000/api/weather
+I (1148) wifi:I (1148) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+state: init -> auth (0xb0)
+I (1158) wifi: punto de acceso "Meteo-75DD" disponible en http://192.168.4.1/
+I (1168) wifi:state: auth -> assoc (0x0)
+I (1178) wifi:state: assoc -> init (0x2a0)
+I (1178) wifi:new:<1,0>, old:<1,1>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+W (1188) wifi: desconectado (razón 203)
+W (1188) wifi: reintento 1/5 en 1000ms
+I (1188) http: panel disponible en http://192.168.4.1/ (AP "Meteo-75DD") o en http://<ip>/ de la red local
+I (1198) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+E (1208) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1208) estacion: BMP280 no disponible
+I (1208) dht11: listo en GPIO 4
+E (1218) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1218) estacion: BH1750 no disponible
+I (1218) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1218) main_task: Returned from app_main()
+I (1228) anemometro: listo en GPIO 25
+W (1458) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (4948) wifi:new:<1,1>, old:<1,0>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+I (4948) wifi:state: init -> auth (0xb0)
+I (4958) wifi:state: auth -> assoc (0x0)
+I (4958) wifi:state: assoc -> run (0x10)
+I (4978) wifi:connected with INFINITUMA8AF_2.4, aid = 16, channel 1, 40U, bssid = f4:e4:51:bf:e8:b8
+I (4978) wifi:security: WPA2-PSK, phy: bgn, rssi: -44, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (4988) wifi:pm start, type: 1
+I (4988) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (4998) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (6428) wifi:<ba-add>idx:0 (ifx:0, f4:e4:51:bf:e8:b8), tid:0, ssn:2, winSize:64
+I (8188) esp_netif_handlers: sta ip: 192.168.1.205, mask: 255.255.255.0, gw: 192.168.1.254
+I (8188) wifi: conectado a "INFINITUMA8AF_2.4" con IP 192.168.1.205
+I (9528) estacion: primera telemetría publicada
+I (89478) wifi:<ba-add>idx:1 (ifx:0, f4:e4:51:bf:e8:b8), tid:6, ssn:5, winSize:64
+Guru Meditation Error: Core  0 panic'ed (Interrupt wdt timeout on CPU0).
+Core  0 register dump:
+PC      : 0x400835a7  PS      : 0x00050034  A0      : 0x40083b2c  A1      : 0x3ffb2280
+A2      : 0x3ffd1864  A3      : 0x00000400  A4      : 0x3ffbd0a4  A5      : 0x3ff53000
+A6      : 0x00000000  A7      : 0x3ffd1864  A8      : 0x00000002  A9      : 0x3ffb0580
+A10     : 0x3ffd214c  A11     : 0x00000001  A12     : 0x8008b0b1  A13     : 0x3ffd15c0
+A14     : 0x00000003  A15     : 0x00060d23  SAR     : 0x00000016  EXCCAUSE: 0x00000005
+EXCVADDR: 0x00000000  LBEG    : 0x4000c2e0  LEND    : 0x4000c2f6  LCOUNT  : 0x00000000
+Core  0 was running in ISR context:
+EPC1    : 0x400e1f03  EPC2    : 0x00000000  EPC3    : 0x00000000  EPC4    : 0x400835a7
+Backtrace: 0x400835a4:0x3ffb2280 0x40083b29:0x3ffb22d0 0x400834b9:0x3ffd15e0 0x400dfe11:0x3ffd1620 0x400dc83c:0x3ffd1660 0x400dcfe1:0x3ffd1680 0x400dc41d:0x3ffd16b0 0x4017c252:0x3ffd1760
+Core  1 register dump:
+PC      : 0x40088d8e  PS      : 0x00060834  A0      : 0x8017b3f9  A1      : 0x3ffbdd20
+A2      : 0x00000000  A3      : 0x00000001  A4      : 0x8008b0b1  A5      : 0x3ffcea10
+A6      : 0x00000003  A7      : 0x00060023  A8      : 0x800e313e  A9      : 0x3ffbdce0
+A10     : 0x00000000  A11     : 0x00000001  A12     : 0x00060620  A13     : 0x3ffb01a0
+A14     : 0x3ffc1acc  A15     : 0x00060a23  SAR     : 0x00000000  EXCCAUSE: 0x00000005
+EXCVADDR: 0x00000000  LBEG    : 0x00000000  LEND    : 0x00000000  LCOUNT  : 0x00000000
+Backtrace: 0x40088d8b:0x3ffbdd20 0x4017b3f6:0x3ffbdd40 0x4017cdde:0x3ffbdd60 0x4017c252:0x3ffbdd80
+ELF file SHA256: 3ac4915fe
+Rebooting...
+ets Jul 29 2019 12:21:46
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec  6 2026 16:18:44
+I (29) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 2MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=261dch (156124) map
+I (133) esp_image: segment 1: paddr=00036204 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (140) esp_image: segment 2: paddr=0003a8d4 vaddr=40080000 size=05744h ( 22340) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=b083ch (723004) map
+I (408) esp_image: segment 4: paddr=000f0864 vaddr=40085744 size=114c4h ( 70852) load
+I (437) esp_image: segment 5: paddr=00101d30 vaddr=50000000 size=00028h (    40) load
+I (449) boot: Loaded app from partition at offset 0x10000
+I (455) cpu_start: Multicore app
+I (463) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (463) cpu_start: Pro cpu start user code
+I (463) cpu_start: cpu freq: 160000000 Hz
+I (465) app_init: Application information:
+I (469) app_init: Project name:     central
+I (473) app_init: App version:      9a1dcfa-dirty
+I (477) app_init: Compile time:     Dec  6 2026 16:18:27
+I (482) app_init: ELF file SHA256:  3ac4915fe...
+I (487) app_init: ESP-IDF:          v6.1.1
+I (491) efuse_init: Min chip rev:     v0.0
+I (494) efuse_init: Max chip rev:     v3.99
+I (498) efuse_init: Chip rev:         v3.1
+I (503) heap_init: Initializing. RAM available for dynamic allocation:
+I (509) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (514) heap_init: At 3FFBAE58 len 000251A8 (148 KiB): DRAM
+I (519) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (524) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (530) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+W (536) spi_flash: Detected boya flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_BOYA_CHIP` in menuconfig
+I (548) spi_flash: detected chip: generic
+I (552) spi_flash: flash io: dio
+W (555) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (567) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (578) main_task: Started on CPU0
+I (578) main_task: Calling app_main()
+I (578) estacion: estación "estacion-01" arrancando
+I (608) config: red guardada "INFINITUMA8AF_2.4", servidor http://192.168.1.138:3000/api/weather, panel AP activo
+I (628) wifi:wifi driver task: 3ffc34fc, prio:23, stack:6656, core=0
+I (638) wifi:wifi firmware version: 5bb751d
+I (638) wifi:wifi certification version: v7.0
+I (638) wifi:config NVS flash: enabled
+I (638) wifi:config nano formatting: disabled
+I (648) wifi:Init data frame dynamic rx buffer num: 32
+I (648) wifi:Init static rx mgmt buffer num: 5
+I (648) wifi:Init management short buffer num: 32
+I (658) wifi:Init dynamic tx buffer num: 32
+I (658) wifi:Init static rx buffer size: 1600
+I (668) wifi:Init static rx buffer num: 10
+I (668) wifi:Init dynamic rx buffer num: 32
+I (678) wifi_init: rx ba win: 6
+I (678) wifi_init: accept mbox: 6
+I (678) wifi_init: tcpip mbox: 32
+I (678) wifi_init: udp mbox: 6
+I (688) wifi_init: tcp mbox: 6
+I (688) wifi_init: tcp tx win: 5760
+I (688) wifi_init: tcp rx win: 5760
+I (698) wifi_init: tcp mss: 1440
+I (698) wifi_init: WiFi IRAM OP enabled
+I (698) wifi_init: WiFi RX IRAM OP enabled
+W (708) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (978) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1058) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (1118) wifi:mode : sta (f4:65:0b:d8:75:dc) + softAP (f4:65:0b:d8:75:dd)
+I (1118) wifi:enable tsf
+I (1128) wifi:Total power save buffer number: 16
+I (1128) wifi:Init max length of beacon: 752/752
+I (1128) wifi:Init max length of beacon: 752/752
+I (1138) wifi: conectando a "INFINITUMA8AF_2.4"
+I (1138) telemetria: endpoint http://192.168.1.138:3000/api/weather
+I (1148) wifi:I (1138) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+state: init -> auth (0xb0)
+I (1158) wifi: punto de acceso "Meteo-75DD" disponible en http://192.168.4.1/
+I (1168) http: panel disponible en http://192.168.4.1/ (AP "Meteo-75DD") o en http://<ip>/ de la red local
+I (1168) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+I (1178) main_task: Returned from app_main()
+E (1178) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1188) estacion: BMP280 no disponible
+I (1188) dht11: listo en GPIO 4
+I (1188) wifi:state: auth -> assoc (0x0)
+E (1198) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1198) estacion: BH1750 no disponible
+I (1198) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1208) anemometro: listo en GPIO 25
+I (1218) wifi:state: assoc -> run (0x10)
+I (1258) wifi:connected with INFINITUMA8AF_2.4, aid = 19, channel 1, 40U, bssid = f4:e4:51:bf:e8:b8
+I (1258) wifi:security: WPA2-PSK, phy: bgn, rssi: -56, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (1268) wifi:pm start, type: 1
+I (1268) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (1308) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+W (1438) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (3878) wifi:<ba-add>idx:0 (ifx:0, f4:e4:51:bf:e8:b8), tid:0, ssn:5, winSize:64
+I (4408) esp_netif_handlers: sta ip: 192.168.1.205, mask: 255.255.255.0, gw: 192.168.1.254
+I (4408) wifi: conectado a "INFINITUMA8AF_2.4" con IP 192.168.1.205
+I (5508) estacion: primera telemetría publicada
+I (7438) suelo: sensor detectado (230 en reposo, 601 alimentado)
+W (9438) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (23438) suelo: sensor detectado (2384 en reposo, 2559 alimentado)
+W (25438) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (29378) wifi:<ba-add>idx:1 (ifx:0, f4:e4:51:bf:e8:b8), tid:6, ssn:5, winSize:64
+Guru Meditation Error: Core  0 panic'ed (Interrupt wdt timeout on CPU0).
+Core  0 register dump:
+PC      : 0x40083afc  PS      : 0x00050034  A0      : 0x400834bc  A1      : 0x3ffb22d0
+A2      : 0x00000140  A3      : 0x3ffd1660  A4      : 0x0000013f  A5      : 0x3ffb2280
+A6      : 0x3ffd18e8  A7      : 0x00000400  A8      : 0x3ffbd1e8  A9      : 0x3ff53000
+A10     : 0x00000000  A11     : 0x3ffd18e8  A12     : 0x00000000  A13     : 0x3ffb0580
+A14     : 0x3ffbd1d4  A15     : 0x00000001  SAR     : 0x00000011  EXCCAUSE: 0x00000005
+EXCVADDR: 0x00000000  LBEG    : 0x4000c2e0  LEND    : 0x4000c2f6  LCOUNT  : 0x00000000
+Core  0 was running in ISR context:
+EPC1    : 0x400e1f03  EPC2    : 0x00000000  EPC3    : 0x00000000  EPC4    : 0x40083afc
+Backtrace: 0x40083af9:0x3ffb22d0 0x400834b9:0x3ffd1660 0x400dfe11:0x3ffd16a0 0x400dc83c:0x3ffd16e0 0x400dcfe1:0x3ffd1700 0x400dc41d:0x3ffd1730 0x4017c252:0x3ffd17e0
+Core  1 register dump:
+PC      : 0x40088d8e  PS      : 0x00060034  A0      : 0x8017b3f9  A1      : 0x3ffbdd20
+A2      : 0x00000000  A3      : 0x00060023  A4      : 0x8008b0b1  A5      : 0x3ffbe4b0
+A6      : 0x00000003  A7      : 0x00060023  A8      : 0x800e313e  A9      : 0x3ffbdce0
+A10     : 0x00000000  A11     : 0x00000001  A12     : 0x8008b0b1  A13     : 0x3ffbdc30
+A14     : 0x00000003  A15     : 0x00060023  SAR     : 0x00000000  EXCCAUSE: 0x00000005
+EXCVADDR: 0x00000000  LBEG    : 0x00000000  LEND    : 0x00000000  LCOUNT  : 0x00000000
+Backtrace: 0x40088d8b:0x3ffbdd20 0x4017b3f6:0x3ffbdd40 0x4017cdde:0x3ffbdd60 0x4017c252:0x3ffbdd80
+ELF file SHA256: 3ac4915fe
+Rebooting...
+ets Jul 29 2019 12:21:46
+rst:0xc (SW_CPU_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec  6 2026 16:18:44
+I (29) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 2MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=261dch (156124) map
+I (133) esp_image: segment 1: paddr=00036204 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (140) esp_image: segment 2: paddr=0003a8d4 vaddr=40080000 size=05744h ( 22340) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=b083ch (723004) map
+I (408) esp_image: segment 4: paddr=000f0864 vaddr=40085744 size=114c4h ( 70852) load
+I (437) esp_image: segment 5: paddr=00101d30 vaddr=50000000 size=00028h (    40) load
+I (449) boot: Loaded app from partition at offset 0x10000
+I (455) cpu_start: Multicore app
+I (463) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (463) cpu_start: Pro cpu start user code
+I (463) cpu_start: cpu freq: 160000000 Hz
+I (465) app_init: Application information:
+I (469) app_init: Project name:     central
+I (473) app_init: App version:      9a1dcfa-dirty
+I (477) app_init: Compile time:     Dec  6 2026 16:18:27
+I (482) app_init: ELF file SHA256:  3ac4915fe...
+I (487) app_init: ESP-IDF:          v6.1.1
+I (491) efuse_init: Min chip rev:     v0.0
+I (494) efuse_init: Max chip rev:     v3.99
+I (498) efuse_init: Chip rev:         v3.1
+I (503) heap_init: Initializing. RAM available for dynamic allocation:
+I (509) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (514) heap_init: At 3FFBAE58 len 000251A8 (148 KiB): DRAM
+I (519) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (524) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (530) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+W (536) spi_flash: Detected boya flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_BOYA_CHIP` in menuconfig
+I (548) spi_flash: detected chip: generic
+I (552) spi_flash: flash io: dio
+W (555) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (567) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (578) main_task: Started on CPU0
+I (578) main_task: Calling app_main()
+I (578) estacion: estación "estacion-01" arrancando
+I (608) config: red guardada "INFINITUMA8AF_2.4", servidor http://192.168.1.138:3000/api/weather, panel AP activo
+I (628) wifi:wifi driver task: 3ffc34fc, prio:23, stack:6656, core=0
+I (638) wifi:wifi firmware version: 5bb751d
+I (638) wifi:wifi certification version: v7.0
+I (638) wifi:config NVS flash: enabled
+I (638) wifi:config nano formatting: disabled
+I (648) wifi:Init data frame dynamic rx buffer num: 32
+I (648) wifi:Init static rx mgmt buffer num: 5
+I (648) wifi:Init management short buffer num: 32
+I (658) wifi:Init dynamic tx buffer num: 32
+I (658) wifi:Init static rx buffer size: 1600
+I (668) wifi:Init static rx buffer num: 10
+I (668) wifi:Init dynamic rx buffer num: 32
+I (678) wifi_init: rx ba win: 6
+I (678) wifi_init: accept mbox: 6
+I (678) wifi_init: tcpip mbox: 32
+I (678) wifi_init: udp mbox: 6
+I (688) wifi_init: tcp mbox: 6
+I (688) wifi_init: tcp tx win: 5760
+I (688) wifi_init: tcp rx win: 5760
+I (698) wifi_init: tcp mss: 1440
+I (698) wifi_init: WiFi IRAM OP enabled
+I (698) wifi_init: WiFi RX IRAM OP enabled
+W (708) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (978) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1058) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (1078) wifi:mode : sta (f4:65:0b:d8:75:dc) + softAP (f4:65:0b:d8:75:dd)
+I (1078) wifi:enable tsf
+I (1088) wifi:Total power save buffer number: 16
+I (1088) wifi:Init max length of beacon: 752/752
+I (1088) wifi:Init max length of beacon: 752/752
+I (1088) wifi: conectando a "INFINITUMA8AF_2.4"
+I (1098) telemetria: endpoint http://192.168.1.138:3000/api/weather
+I (1098) wifi:I (1098) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+state: init -> auth (0xb0)
+I (1108) wifi: punto de acceso "Meteo-75DD" disponible en http://192.168.4.1/
+I (1118) wifi:state: auth -> assoc (0x0)
+I (1118) wifi:state: assoc -> init (0x2a0)
+I (1128) wifi:new:<1,0>, old:<1,1>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+W (1138) wifi: desconectado (razón 203)
+W (1138) wifi: reintento 1/5 en 1000ms
+I (1148) http: panel disponible en http://192.168.4.1/ (AP "Meteo-75DD") o en http://<ip>/ de la red local
+I (1148) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+E (1158) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1158) estacion: BMP280 no disponible
+I (1158) dht11: listo en GPIO 4
+I (1158) main_task: Returned from app_main()
+E (1168) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1168) estacion: BH1750 no disponible
+I (1178) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1178) anemometro: listo en GPIO 25
+W (1418) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (4868) wifi:new:<1,1>, old:<1,0>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+I (4868) wifi:state: init -> auth (0xb0)
+I (4878) wifi:state: auth -> assoc (0x0)
+I (4878) wifi:state: assoc -> run (0x10)
+I (4908) wifi:connected with INFINITUMA8AF_2.4, aid = 20, channel 1, 40U, bssid = f4:e4:51:bf:e8:b8
+I (4908) wifi:security: WPA2-PSK, phy: bgn, rssi: -44, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (4908) wifi:pm start, type: 1
+I (4918) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (4938) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (5258) wifi:<ba-add>idx:0 (ifx:0, f4:e4:51:bf:e8:b8), tid:0, ssn:2, winSize:64
+I (7408) estacion: anemómetro confirmado con el primer pulso
+I (8058) esp_netif_handlers: sta ip: 192.168.1.205, mask: 255.255.255.0, gw: 192.168.1.254
+I (8058) wifi: conectado a "INFINITUMA8AF_2.4" con IP 192.168.1.205
+I (9498) estacion: primera telemetría publicada
+I (66328) wifi:station: 12:17:97:c8:d0:20 join, AID=1, bgn, 40U
+I (66368) wifi: cliente conectado al punto de acceso
+I (66668) wifi:<ba-add>idx:2 (ifx:1, 12:17:97:c8:d0:20), tid:0, ssn:0, winSize:64
+I (66818) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (80008) wifi:<ba-add>idx:1 (ifx:0, f4:e4:51:bf:e8:b8), tid:6, ssn:5, winSize:64
+I (80018) wifi:<ba-add>idx:3 (ifx:1, 12:17:97:c8:d0:20), tid:3, ssn:0, winSize:64
+W (88638) httpd_uri: httpd_uri: URI '/favicon.ico' not found
+W (88638) httpd_txrx: httpd_resp_send_err: 404 Not Found - Nothing matches the given URI
+ets Jul 29 2019 12:21:46
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec  6 2026 16:18:44
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 2MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=261dch (156124) map
+I (133) esp_image: segment 1: paddr=00036204 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (140) esp_image: segment 2: paddr=0003a8d4 vaddr=40080000 size=05744h ( 22340) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=b083ch (723004) map
+I (408) esp_image: segment 4: paddr=000f0864 vaddr=40085744 size=114c4h ( 70852) load
+I (437) esp_image: segment 5: paddr=00101d30 vaddr=50000000 size=00028h (    40) load
+I (449) boot: Loaded app from partition at offset 0x10000
+I (455) cpu_start: Multicore app
+I (463) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (464) cpu_start: Pro cpu start user code
+I (464) cpu_start: cpu freq: 160000000 Hz
+I (465) app_init: Application information:
+I (469) app_init: Project name:     central
+I (473) app_init: App version:      9a1dcfa-dirty
+I (478) app_init: Compile time:     Dec  6 2026 16:18:27
+I (483) app_init: ELF file SHA256:  3ac4915fe...
+I (487) app_init: ESP-IDF:          v6.1.1
+I (491) efuse_init: Min chip rev:     v0.0
+I (495) efuse_init: Max chip rev:     v3.99
+I (499) efuse_init: Chip rev:         v3.1
+I (503) heap_init: Initializing. RAM available for dynamic allocation:
+I (509) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (514) heap_init: At 3FFBAE58 len 000251A8 (148 KiB): DRAM
+I (519) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (524) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (530) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+W (536) spi_flash: Detected boya flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_BOYA_CHIP` in menuconfig
+I (548) spi_flash: detected chip: generic
+I (552) spi_flash: flash io: dio
+W (555) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (567) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (578) main_task: Started on CPU0
+I (578) main_task: Calling app_main()
+I (578) estacion: estación "estacion-01" arrancando
+I (608) config: red guardada "INFINITUMA8AF_2.4", servidor http://192.168.1.138:3000/api/weather, panel AP activo
+I (628) wifi:wifi driver task: 3ffc34fc, prio:23, stack:6656, core=0
+I (638) wifi:wifi firmware version: 5bb751d
+I (638) wifi:wifi certification version: v7.0
+I (638) wifi:config NVS flash: enabled
+I (638) wifi:config nano formatting: disabled
+I (648) wifi:Init data frame dynamic rx buffer num: 32
+I (648) wifi:Init static rx mgmt buffer num: 5
+I (648) wifi:Init management short buffer num: 32
+I (658) wifi:Init dynamic tx buffer num: 32
+I (658) wifi:Init static rx buffer size: 1600
+I (668) wifi:Init static rx buffer num: 10
+I (668) wifi:Init dynamic rx buffer num: 32
+I (678) wifi_init: rx ba win: 6
+I (678) wifi_init: accept mbox: 6
+I (678) wifi_init: tcpip mbox: 32
+I (678) wifi_init: udp mbox: 6
+I (688) wifi_init: tcp mbox: 6
+I (688) wifi_init: tcp tx win: 5760
+I (688) wifi_init: tcp rx win: 5760
+I (698) wifi_init: tcp mss: 1440
+I (698) wifi_init: WiFi IRAM OP enabled
+I (698) wifi_init: WiFi RX IRAM OP enabled
+W (708) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (978) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1058) wifi:mode : sta (f4:65:0b:d8:75:dc) + softAP (f4:65:0b:d8:75:dd)
+I (1058) wifi:enable tsf
+I (1068) wifi:Total power save buffer number: 16
+I (1068) wifi:Init max length of beacon: 752/752
+I (1068) wifi:Init max length of beacon: 752/752
+I (1078) wifi: conectando a "INFINITUMA8AF_2.4"
+I (1078) telemetria: endpoint http://192.168.1.138:3000/api/weather
+I (1078) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (1088) wifi:state: init -> auth (0xb0)
+I (1098) wifi: punto de acceso "Meteo-75DD" disponible en http://192.168.4.1/
+I (1098) wifi:state: auth -> assoc (0x0)
+I (1108) wifi:state: assoc -> run (0x10)
+I (1108) wifi:state: run -> init (0x2a0)
+I (1118) wifi:new:<1,0>, old:<1,1>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+W (1118) wifi:no need to send deauth when softap is sending deauth
+W (1128) wifi: desconectado (razón 2)
+W (1128) wifi: reintento 1/5 en 1000ms
+I (1138) http: panel disponible en http://192.168.4.1/ (AP "Meteo-75DD") o en http://<ip>/ de la red local
+I (1148) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+E (1148) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1148) estacion: BMP280 no disponible
+I (1158) dht11: listo en GPIO 4
+E (1158) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1158) estacion: BH1750 no disponible
+I (1168) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1158) main_task: Returned from app_main()
+I (1168) anemometro: listo en GPIO 25
+W (1178) wifi:no need to send deauth when softap is sending deauth
+W (1178) wifi:no need to send deauth when softap is sending deauth
+W (1188) wifi:no need to send deauth when softap is sending deauth
+W (1198) wifi:no need to send deauth when softap is sending deauth
+W (1198) wifi:no need to send deauth when softap is sending deauth
+W (1218) wifi:no need to send deauth when softap is sending deauth
+W (1418) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+W (1918) wifi:no need to send deauth when softap is sending deauth
+W (1918) wifi:no need to send deauth when softap is sending deauth
+W (1928) wifi:no need to send deauth when softap is sending deauth
+W (1928) wifi:no need to send deauth when softap is sending deauth
+W (2188) wifi:no need to send deauth when softap is sending deauth
+W (2188) wifi:no need to send deauth when softap is sending deauth
+W (2188) wifi:no need to send deauth when softap is sending deauth
+W (2198) wifi:no need to send deauth when softap is sending deauth
+W (2198) wifi:no need to send deauth when softap is sending deauth
+W (2208) wifi:no need to send deauth when softap is sending deauth
+W (2208) wifi:no need to send deauth when softap is sending deauth
+W (2218) wifi:no need to send deauth when softap is sending deauth
+W (2228) wifi:no need to send deauth when softap is sending deauth
+W (2228) wifi:no need to send deauth when softap is sending deauth
+W (2238) wifi:no need to send deauth when softap is sending deauth
+W (2238) wifi:no need to send deauth when softap is sending deauth
+W (2248) wifi:no need to send deauth when softap is sending deauth
+W (2258) wifi:no need to send deauth when softap is sending deauth
+W (2258) wifi:no need to send deauth when softap is sending deauth
+W (2268) wifi:no need to send deauth when softap is sending deauth
+W (2268) wifi:no need to send deauth when softap is sending deauth
+W (2278) wifi:no need to send deauth when softap is sending deauth
+W (2288) wifi:no need to send deauth when softap is sending deauth
+W (2288) wifi:no need to send deauth when softap is sending deauth
+W (2298) wifi:no need to send deauth when softap is sending deauth
+W (2298) wifi:no need to send deauth when softap is sending deauth
+W (2308) wifi:no need to send deauth when softap is sending deauth
+W (2308) wifi:no need to send deauth when softap is sending deauth
+W (2318) wifi:no need to send deauth when softap is sending deauth
+W (2328) wifi:no need to send deauth when softap is sending deauth
+W (2328) wifi:no need to send deauth when softap is sending deauth
+W (2338) wifi:no need to send deauth when softap is sending deauth
+W (2338) wifi:no need to send deauth when softap is sending deauth
+W (2348) wifi:no need to send deauth when softap is sending deauth
+W (2358) wifi:no need to send deauth when softap is sending deauth
+W (2358) wifi:no need to send deauth when softap is sending deauth
+W (2368) wifi:no need to send deauth when softap is sending deauth
+W (2368) wifi:no need to send deauth when softap is sending deauth
+W (2378) wifi:no need to send deauth when softap is sending deauth
+W (2388) wifi:no need to send deauth when softap is sending deauth
+W (2388) wifi:no need to send deauth when softap is sending deauth
+W (2398) wifi:no need to send deauth when softap is sending deauth
+W (2398) wifi:no need to send deauth when softap is sending deauth
+W (2408) wifi:no need to send deauth when softap is sending deauth
+I (4988) wifi:new:<1,1>, old:<1,0>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+I (4998) wifi:state: init -> auth (0xb0)
+I (4998) wifi:state: auth -> assoc (0x0)
+I (5008) wifi:state: assoc -> run (0x10)
+I (5028) wifi:connected with INFINITUMA8AF_2.4, aid = 30, channel 1, 40U, bssid = f4:e4:51:bf:e8:b8
+I (5028) wifi:security: WPA2-PSK, phy: bgn, rssi: -43, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (5038) wifi:pm start, type: 1
+I (5038) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (5058) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (7948) wifi:<ba-add>idx:0 (ifx:0, f4:e4:51:bf:e8:b8), tid:0, ssn:5, winSize:64
+I (8168) esp_netif_handlers: sta ip: 192.168.1.205, mask: 255.255.255.0, gw: 192.168.1.254
+I (8168) wifi: conectado a "INFINITUMA8AF_2.4" con IP 192.168.1.205
+I (9638) estacion: primera telemetría publicada
+I (53598) wifi:<ba-add>idx:1 (ifx:0, f4:e4:51:bf:e8:b8), tid:6, ssn:5, winSize:64
+I (315418) suelo: sensor detectado (1414 en reposo, 1831 alimentado)
+W (321218) suelo: sin sensor: el ADC no responde a la alimentación (1384 en reposo, 1389 alimentado)
+ets Jul 29 2019 12:21:46
+rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6100
+load:0x40078000,len:15776
+ho 0 tail 12 room 4
+load:0x40080400,len:3944
+entry 0x4008063c
+I (29) boot: ESP-IDF v6.1.1 2nd stage bootloader
+I (29) boot: compile time Dec  6 2026 16:57:28
+I (30) boot: chip revision: v3.1
+I (30) boot.esp32: SPI Speed      : 40MHz
+I (34) boot.esp32: SPI Mode       : DIO
+I (38) boot.esp32: SPI Flash Size : 2MB
+I (41) boot: Partition Table:
+I (44) boot: ## Label            Usage          Type ST Offset   Length
+I (50) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (57) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (63) boot:  2 factory          factory app      00 00 00010000 00100000
+I (70) esp_image: segment 0: paddr=00010020 vaddr=3f400020 size=261dch (156124) map
+I (133) esp_image: segment 1: paddr=00036204 vaddr=3ffb0000 size=046c8h ( 18120) load
+I (140) esp_image: segment 2: paddr=0003a8d4 vaddr=40080000 size=05744h ( 22340) load
+I (150) esp_image: segment 3: paddr=00040020 vaddr=400d0020 size=b0938h (723256) map
+I (408) esp_image: segment 4: paddr=000f0960 vaddr=40085744 size=114c4h ( 70852) load
+I (437) esp_image: segment 5: paddr=00101e2c vaddr=50000000 size=00028h (    40) load
+I (449) boot: Loaded app from partition at offset 0x10000
+I (455) cpu_start: Multicore app
+I (463) cpu_start: GPIO 3 and 1 are used as console UART I/O pins
+I (464) cpu_start: Pro cpu start user code
+I (464) cpu_start: cpu freq: 160000000 Hz
+I (465) app_init: Application information:
+I (469) app_init: Project name:     central
+I (473) app_init: App version:      9a1dcfa-dirty
+I (478) app_init: Compile time:     Dec  6 2026 16:57:14
+I (483) app_init: ELF file SHA256:  02df6c81e...
+I (487) app_init: ESP-IDF:          v6.1.1
+I (491) efuse_init: Min chip rev:     v0.0
+I (495) efuse_init: Max chip rev:     v3.99
+I (499) efuse_init: Chip rev:         v3.1
+I (503) heap_init: Initializing. RAM available for dynamic allocation:
+I (509) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+I (514) heap_init: At 3FFBAE60 len 000251A0 (148 KiB): DRAM
+I (519) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+I (524) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+I (530) heap_init: At 40096C08 len 000093F8 (36 KiB): IRAM
+W (537) spi_flash: Detected boya flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_BOYA_CHIP` in menuconfig
+I (548) spi_flash: detected chip: generic
+I (552) spi_flash: flash io: dio
+W (555) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+W (567) i2c: This driver is an old driver, please migrate your application code to adapt `driver/i2c_master.h`
+I (578) main_task: Started on CPU0
+I (578) main_task: Calling app_main()
+I (578) estacion: estación "estacion-01" arrancando
+I (608) config: red guardada "INFINITUMA8AF_2.4", servidor http://192.168.1.138:3000/api/weather, panel AP activo
+I (628) wifi:wifi driver task: 3ffc3504, prio:23, stack:6656, core=0
+I (638) wifi:wifi firmware version: 5bb751d
+I (638) wifi:wifi certification version: v7.0
+I (638) wifi:config NVS flash: enabled
+I (638) wifi:config nano formatting: disabled
+I (648) wifi:Init data frame dynamic rx buffer num: 32
+I (648) wifi:Init static rx mgmt buffer num: 5
+I (658) wifi:Init management short buffer num: 32
+I (658) wifi:Init dynamic tx buffer num: 32
+I (658) wifi:Init static rx buffer size: 1600
+I (668) wifi:Init static rx buffer num: 10
+I (668) wifi:Init dynamic rx buffer num: 32
+I (678) wifi_init: rx ba win: 6
+I (678) wifi_init: accept mbox: 6
+I (678) wifi_init: tcpip mbox: 32
+I (678) wifi_init: udp mbox: 6
+I (688) wifi_init: tcp mbox: 6
+I (688) wifi_init: tcp tx win: 5760
+I (688) wifi_init: tcp rx win: 5760
+I (698) wifi_init: tcp mss: 1440
+I (698) wifi_init: WiFi IRAM OP enabled
+I (698) wifi_init: WiFi RX IRAM OP enabled
+W (708) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (978) phy_init: phy_version 4863,a3a4459,Oct 28 2025,14:30:06
+I (1058) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (1088) wifi:mode : sta (f4:65:0b:d8:75:dc) + softAP (f4:65:0b:d8:75:dd)
+I (1088) wifi:enable tsf
+I (1098) wifi:Total power save buffer number: 16
+I (1098) wifi:Init max length of beacon: 752/752
+I (1098) wifi:Init max length of beacon: 752/752
+I (1098) wifi: conectando a "INFINITUMA8AF_2.4"
+I (1108) telemetria: endpoint http://192.168.1.138:3000/api/weather
+I (1108) wifi:I (1108) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+state: init -> auth (0xb0)
+I (1118) wifi: punto de acceso "Meteo-75DD" disponible en http://192.168.4.1/
+I (1128) wifi:state: auth -> assoc (0x0)
+I (1138) wifi:state: assoc -> init (0x2a0)
+I (1138) wifi:new:<1,0>, old:<1,1>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+W (1148) wifi: desconectado (razón 203)
+W (1148) wifi: reintento 1/5 en 1000ms
+I (1148) http: panel disponible en http://192.168.4.1/ (AP "Meteo-75DD") o en http://<ip>/ de la red local
+I (1158) i2c_bus: bus listo SDA=21 SCL=22 100000 Hz
+E (1168) bmp280: sin respuesta en 0x76: ESP_FAIL
+W (1168) estacion: BMP280 no disponible
+I (1168) dht11: listo en GPIO 4
+E (1178) bh1750: sin respuesta en 0x23: ESP_FAIL
+W (1178) estacion: BH1750 no disponible
+I (1178) suelo: listo (ADC1_CH6 / GPIO 34)
+I (1178) main_task: Returned from app_main()
+I (1188) anemometro: listo en GPIO 25
+W (1428) suelo: sin sensor: el ADC no responde a la alimentación (92 en reposo, 0 alimentado)
+I (4878) wifi:new:<1,1>, old:<1,0>, ap:<1,1>, sta:<1,1>, prof:1, snd_ch_cfg:0x0
+I (4888) wifi:state: init -> auth (0xb0)
+I (4888) wifi:state: auth -> assoc (0x0)
+I (4898) wifi:state: assoc -> run (0x10)
+I (4918) wifi:connected with INFINITUMA8AF_2.4, aid = 40, channel 1, 40U, bssid = f4:e4:51:bf:e8:b8
+I (4918) wifi:security: WPA2-PSK, phy: bgn, rssi: -39, cipher(pairwise:CCMP, group:CCMP), pmf:0
+I (4928) wifi:pm start, type: 1
+I (4928) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (4938) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (8128) esp_netif_handlers: sta ip: 192.168.1.205, mask: 255.255.255.0, gw: 192.168.1.254
+I (8128) wifi: conectado a "INFINITUMA8AF_2.4" con IP 192.168.1.205
+I (8728) wifi:<ba-add>idx:0 (ifx:0, f4:e4:51:bf:e8:b8), tid:0, ssn:5, winSize:64
+I (9508) estacion: primera telemetría publicada
+I (42828) wifi:station: 12:17:97:c8:d0:20 join, AID=1, bgn, 40U
+I (42878) wifi: cliente conectado al punto de acceso
+I (43108) wifi:<ba-add>idx:2 (ifx:1, 12:17:97:c8:d0:20), tid:0, ssn:0, winSize:64
+I (43288) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (56278) wifi:<ba-add>idx:3 (ifx:1, 12:17:97:c8:d0:20), tid:3, ssn:1, winSize:64
+W (69488) telemetria: servidor respondió 500:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="U
+W (69498) telemetria: cuerpo enviado: {"estacion":"estacion-01","seq":35,"uptime":68,"sensores":0,"temp":null,"presion":null,"humedad":null,"lux":null,"radiacion":null,"suelo":null,"viento":null,"racha":null,"rssi":-49}
+I (105998) wifi:<ba-add>idx:1 (ifx:0, f4:e4:51:bf:e8:b8), tid:6, ssn:5, winSize:64
+I (115428) suelo: sensor detectado (239 en reposo, 615 alimentado)
+W (117428) suelo: sin sensor: el ADC no responde a la alimentación (0 en reposo, 0 alimentado)
+I (117428) estacion: anemómetro confirmado con el primer pulso
+I (199268) config: servidor de telemetría guardado: http://192.168.1.138:3000/api/weather
+W (329488) telemetria: servidor respondió 500:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="U

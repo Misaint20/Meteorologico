@@ -1,5 +1,6 @@
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "anemometer.h"
 #include "app_state.h"
@@ -23,6 +24,9 @@
 static const char *TAG = "estacion";
 
 #define PERIODO_MUESTREO_MS 2000
+#define REINTENTO_ENVIO_MS 500
+#define FALLOS_ANTES_DE_ESPERAR 3
+#define ESPERA_TRAS_FALLOS_MS 30000
 #define VENTANA_RACHA 5
 #define CONVERSION_KMH_POR_HZ 2.4f
 #define LUX_A_WM2 0.0079f
@@ -35,6 +39,11 @@ static TaskHandle_t s_tarea_envio;
 static float s_historial_viento[VENTANA_RACHA];
 static int s_indice_viento;
 static int s_muestras_viento;
+static bool s_anemometro_avisado;
+
+/* Estado de los dos sensores que necesitan arranque por I2C. */
+static bool s_bmp_ok;
+static bool s_bh_ok;
 
 void app_state_guardar(const lectura_clima_t *lectura) {
     xSemaphoreTake(s_candado, portMAX_DELAY);
@@ -60,20 +69,35 @@ static float calcular_racha(float nueva) {
     return maxima;
 }
 
+/* Se pregunta a cada sensor por su dirección: si contesta (ACK) se arranca, así
+   que uno conectado con la placa encendida se detecta en la muestra siguiente. */
+static void sondear_faltantes(void) {
+    if (!s_bmp_ok && i2c_bus_detectar(BMP280_DIRECCION) && bmp280_init() == ESP_OK) {
+        s_bmp_ok = true;
+    }
+    if (!s_bh_ok && i2c_bus_detectar(BH1750_DIRECCION) && bh1750_init() == ESP_OK) {
+        s_bh_ok = true;
+    }
+}
+
 static void tarea_muestreo(void *arg) {
     (void)arg;
 
     ESP_ERROR_CHECK_WITHOUT_ABORT(i2c_bus_init());
 
-    if (bmp280_init() != ESP_OK) ESP_LOGW(TAG, "BMP280 no disponible");
+    s_bmp_ok = bmp280_init() == ESP_OK;
+    if (!s_bmp_ok) ESP_LOGW(TAG, "BMP280 no disponible");
     if (dht11_init() != ESP_OK) ESP_LOGW(TAG, "DHT11 no disponible");
-    if (bh1750_init() != ESP_OK) ESP_LOGW(TAG, "BH1750 no disponible");
+    s_bh_ok = bh1750_init() == ESP_OK;
+    if (!s_bh_ok) ESP_LOGW(TAG, "BH1750 no disponible");
     if (suelo_init() != ESP_OK) ESP_LOGW(TAG, "sensor de suelo no disponible");
     if (anemometro_init() != ESP_OK) ESP_LOGW(TAG, "anemómetro no disponible");
 
     TickType_t ultimo = xTaskGetTickCount();
 
     for (;;) {
+        sondear_faltantes();
+
         lectura_clima_t anterior;
         app_state_copiar(&anterior);
 
@@ -88,6 +112,7 @@ static void tarea_muestreo(void *arg) {
             l.presion_hpa = presion;
             lectura_marcar(&l, SENSOR_BMP280);
         }
+        s_bmp_ok = lectura_tiene(&l, SENSOR_BMP280);
 
         float humedad = NAN;
         float temperatura_dht = NAN;
@@ -104,6 +129,7 @@ static void tarea_muestreo(void *arg) {
             l.radiacion_wm2 = lux * LUX_A_WM2;
             lectura_marcar(&l, SENSOR_BH1750);
         }
+        s_bh_ok = lectura_tiene(&l, SENSOR_BH1750);
 
         float suelo = suelo_leer_pct();
         if (!isnan(suelo)) {
@@ -112,12 +138,19 @@ static void tarea_muestreo(void *arg) {
         }
 
         uint32_t pulsos = anemometro_pulsos_y_reiniciar();
-        float segundos = (float)PERIODO_MUESTREO_MS / 1000.0f;
-        float hz = (float)pulsos / 2.0f / segundos;
-        l.viento_kmh = hz * CONVERSION_KMH_POR_HZ;
-        l.viento_ms = l.viento_kmh / 3.6f;
-        l.racha_kmh = calcular_racha(l.viento_kmh);
-        lectura_marcar(&l, SENSOR_ANEMOMETRO);
+        /* Sin pulsos no hay forma de saber si el reed está conectado. */
+        if (anemometro_confirmado()) {
+            if (!s_anemometro_avisado) {
+                ESP_LOGI(TAG, "anemómetro confirmado con el primer pulso");
+                s_anemometro_avisado = true;
+            }
+            float segundos = (float)PERIODO_MUESTREO_MS / 1000.0f;
+            float hz = (float)pulsos / 2.0f / segundos;
+            l.viento_kmh = hz * CONVERSION_KMH_POR_HZ;
+            l.viento_ms = l.viento_kmh / 3.6f;
+            l.racha_kmh = calcular_racha(l.viento_kmh);
+            lectura_marcar(&l, SENSOR_ANEMOMETRO);
+        }
 
         app_state_guardar(&l);
         xTaskNotifyGive(s_tarea_envio);
@@ -129,22 +162,48 @@ static void tarea_muestreo(void *arg) {
 static void tarea_envio(void *arg) {
     (void)arg;
     bool enviado_alguna_vez = false;
+    int fallos = 0;
+    TickType_t ultimo_intento = 0;
+    char url_vista[128] = "";
 
     for (;;) {
         if (ulTaskNotifyTake(pdTRUE, portMAX_DELAY) == 0) continue;
 
-        if (!wifi_conectado()) continue;
+        if (!wifi_conectado() || !telemetria_configurada()) continue;
+
+        /* Si cambian el servidor desde el panel se reintenta de inmediato. */
+        if (strcmp(cfg_server_url(), url_vista) != 0) {
+            strlcpy(url_vista, cfg_server_url(), sizeof(url_vista));
+            fallos = 0;
+        }
+
+        /* Con el servidor caído se espacian los intentos en vez de martillearlo. */
+        if (fallos >= FALLOS_ANTES_DE_ESPERAR &&
+            (xTaskGetTickCount() - ultimo_intento) < pdMS_TO_TICKS(ESPERA_TRAS_FALLOS_MS)) {
+            continue;
+        }
 
         lectura_clima_t copia;
         app_state_copiar(&copia);
+        ultimo_intento = xTaskGetTickCount();
 
         esp_err_t err = telemetria_enviar(&copia);
         if (err != ESP_OK) {
-            vTaskDelay(pdMS_TO_TICKS(500));
+            vTaskDelay(pdMS_TO_TICKS(REINTENTO_ENVIO_MS));
             err = telemetria_enviar(&copia);
         }
 
-        if (err == ESP_OK && !enviado_alguna_vez) {
+        if (err != ESP_OK) {
+            if (++fallos == FALLOS_ANTES_DE_ESPERAR) {
+                ESP_LOGW(TAG, "servidor de telemetría sin respuesta; reintento cada %d s",
+                         ESPERA_TRAS_FALLOS_MS / 1000);
+            }
+            continue;
+        }
+
+        if (fallos >= FALLOS_ANTES_DE_ESPERAR) ESP_LOGI(TAG, "telemetría restablecida");
+        fallos = 0;
+        if (!enviado_alguna_vez) {
             ESP_LOGI(TAG, "primera telemetría publicada");
             enviado_alguna_vez = true;
         }

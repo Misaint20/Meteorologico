@@ -5,16 +5,18 @@ Especificaciones tomadas del firmware (`central/main/sensors/*`, `main.c`, `Kcon
 - Placa: ESP32 clásico (3.3 V, sin PSRAM), ESP-IDF 5.x.
 - Todos los GPIO son de **3.3 V**: no son tolerantes a 5 V. Los módulos que admiten 5 V deben alimentarse a 3.3 V para que su salida lógica quede en ese nivel.
 - Muestreo: una lectura completa cada **2 s** (`PERIODO_MUESTREO_MS 2000`), publicada por Wi-Fi y por el panel web.
+- Nombres de pin: en este documento y en el código se usa el número de **GPIO**. La serigrafía `D#` de las placas DevKit de 30 pines (DOIT DevKit v1, NodeMCU-32S) es un alias del mismo número (`D4` = GPIO 4, `D21` = GPIO 21). En ESP32-S2/S3/C3 la serigrafía puede no coincidir: guíate por la tabla impresa en tu placa.
+- Conexión en caliente: en cada muestra (2 s) el ESP32 pregunta por la dirección I2C de BMP280 y BH1750 y arranca el que conteste (ACK); el suelo y el anemómetro se evalúan en esa misma muestra.
 
 ## Resumen de pines y direcciones
 
 | Sensor | Interfaz | Pines | Dirección / canal |
 | --- | --- | --- | --- |
-| BMP280 (presión y temperatura) | I2C | SDA 21, SCL 22 | `0x76` |
-| DHT11 (humedad del aire) | one-wire propio | GPIO 4 | — |
-| BH1750 (luminosidad) | I2C | SDA 21, SCL 22 | `0x23` |
-| Suelo (resistivo) | ADC | señal GPIO 34, VCC conmutado GPIO 13 | ADC1_CH6 |
-| Anemómetro (reed) | pulso digital | GPIO 25 | — |
+| BMP280 (presión y temperatura) | I2C | SDA 21 (D21), SCL 22 (D22) | `0x76` |
+| DHT11 (humedad del aire) | one-wire propio | GPIO 4 (D4) | — |
+| BH1750 (luminosidad) | I2C | SDA 21 (D21), SCL 22 (D22) | `0x23` |
+| Suelo (resistivo) | ADC | señal GPIO 34 (D34), VCC conmutado GPIO 13 (D13) | ADC1_CH6 |
+| Anemómetro (reed) | pulso digital | GPIO 25 (D25) | — |
 
 Bus I2C común: `I2C_NUM_0`, 100 kHz, pull-ups internos habilitados (los módulos suelen traer 4.7 kΩ propios).
 
@@ -92,7 +94,8 @@ Con los cinco sensores conectados el campo vale `31`.
 **Configuración en el firmware** (`dht11.c`)
 
 - GPIO 4 en entrada con pull-up interno; para iniciar la trama se pone como salida y se tira a 0 durante 20 ms.
-- La lectura de los 40 bits se hace dentro de una sección crítica para que el planificador no alargue los pulsos.
+- La trama completa (respuesta y 40 bits) se lee dentro de una sección crítica, con sondeo del pin sin delays, para que el planificador y el Wi-Fi no alarguen los pulsos.
+- Cada muestra intenta la trama hasta 3 veces antes de darse por vencida, y el fallo se registra una sola vez en el monitor con el motivo (`ESP_ERR_TIMEOUT` o `ESP_ERR_INVALID_CRC`).
 - Se valida el checksum; si no coincide se descarta la muestra y ese ciclo queda sin humedad.
 - El BMP280 tiene prioridad para la temperatura; el DHT11 solo la aporta si el BMP280 no responde.
 
@@ -161,7 +164,7 @@ Los módulos de 3 pines ya incluyen la resistencia de pull-up de 10 kΩ. Con el 
 | Magnitud | Humedad volumétrica relativa del sustrato |
 | Alimentación | Módulo 3.3–5 V; el firmware lo alimenta a 3.3 V y de forma conmutada |
 | Salida | Analógica 0–3.0 V aproximados (atenuación 12 dB) |
-| Consumo | ~5–20 mA solo durante los 10 ms de la medida |
+| Consumo | ~5–20 mA solo durante los 15 ms en que la alimentación está encendida |
 | Unidades que publica | `suelo` en **%** (0 seco, 100 saturado) |
 | Interfaz | ADC1 canal 6 |
 | Pines | señal GPIO 34; VCC del electrodo conmutado por GPIO 13 |
@@ -169,7 +172,9 @@ Los módulos de 3 pines ya incluyen la resistencia de pull-up de 10 kΩ. Con el 
 **Configuración en el firmware** (`soil.c`, `Kconfig.projbuild`)
 
 - ADC oneshot, `ADC_ATTEN_DB_12`, ancho por defecto (12 bits → 0–4095).
-- Se enciende GPIO 13, se esperan 10 ms, se lee el ADC y se apaga.
+- Detección diferencial: se lee con GPIO 13 apagado (5 ms de asentamiento), se enciende 15 ms y se vuelve a leer, promediando 4 lecturas separadas en cada punto. Con el electrodo puesto la alimentación mueve la lectura; sin nada conectado GPIO 34 flota y ambas lecturas coinciden (y saltan entre muestras), así que el sensor no se marca y `suelo` sale `null`.
+- Un suelo muy seco lleva el ADC a su tope (≈4095) y eso **no** es ausencia: se publica como 0 %, que es la lectura real de un sustrato seco.
+- Se descarta también la lectura saturada (≥ 4000 cuentas): un pin al aire suele pegarse al fondo de escala.
 - Conversión: `pct = (seco − crudo) × 100 / (seco − mojado)`, recortado a 0–100.
 - Calibración en `sdkconfig`:
   - `CONFIG_ESTACION_SUELO_SECO=3200` (lectura en aire / sustrato seco)
@@ -215,7 +220,7 @@ Algunos módulos llevan un comparador LM393 y su salida digital; no se usa. La a
 - 2 pulsos por vuelta: `Hz = pulsos / 2 / 2 s`.
 - Conversión: `km/h = Hz × 2.4` (`CONVERSION_KMH_POR_HZ`), es decir **1.2 km/h por pulso** en la ventana de 2 s.
 - Racha: máximo de las últimas 5 muestras (10 s).
-- El bit del sensor se marca siempre (el anemómetro no puede distinguir “sin viento” de “desconectado”).
+- El bit del sensor se marca a partir del primer pulso desde el arranque. Con el aire quieto el reed no cierra, así que antes de ese primer pulso `viento` y `racha` salen `null` y el bit queda apagado; es la única forma de no declarar conectado un reed ausente. Una vez confirmado, 0 pulsos se publican como 0.00 y el bit sigue puesto.
 
 **Conexión física**
 
@@ -254,7 +259,8 @@ Mensajes tal como los escribe el firmware en el monitor serie (`idf.py monitor`)
 | Síntoma / mensaje | Causa probable | Solución |
 | --- | --- | --- |
 | `dht11: checksum 0x3C != 0x2A` (`ESP_ERR_INVALID_CRC`) | Lectura demasiado seguida, cable largo o ruido en la línea | Leer como máximo 1 vez/s (el firmware ya usa 2 s), cable < 1 m y pull-up de 10 kΩ |
-| `ESP_ERR_TIMEOUT` repetido en la trama | Falta la resistencia de pull-up, sensor desconectado o alimentado a 5 V sin adaptar la señal | Añadir pull-up a 3.3 V entre VCC y DATA, revisar el pin 4 |
+| `sin respuesta en GPIO 4 (…)` en el monitor | Falta la resistencia de pull-up, sensor desconectado o alimentado a 5 V sin adaptar la señal | Añadir pull-up a 3.3 V entre VCC y DATA, revisar el pin 4 |
+| `humedad` en `null` y el bit 2 sin activarse | El módulo no habla el protocolo one-wire del DHT11 (por ejemplo AHT20, SHT31 o SHT21, que son I2C en 0x38/0x44/0x45) | Comprobar la serigrafía del módulo; solo DHT11/DHT22/AM2302 usan este cableado |
 | `humedad` fija en un valor alto o en 0 | Sensor saturado por condensación o degradado | Secarlo, evitar niebla directa y sustituirlo si no recupera |
 | La temperatura no cambia aunque falle el DHT11 | Es normal: el BMP280 tiene prioridad y el DHT11 solo cubre su ausencia | Nada que corregir |
 
@@ -273,7 +279,8 @@ Mensajes tal como los escribe el firmware en el monitor serie (`idf.py monitor`)
 | --- | --- | --- |
 | `suelo: adc_oneshot_read: ESP_ERR_INVALID_STATE` | La inicialización del ADC falló, así que no hay handle | Reiniciar y revisar el mensaje de `suelo_init`; el bit del sensor queda fuera |
 | `suelo` siempre 0 % o siempre 100 % | Calibración mal ajustada para tu sustrato | Medir el ADC en seco y en saturado y actualizar `CONFIG_ESTACION_SUELO_SECO` / `CONFIG_ESTACION_SUELO_MOJADO` |
-| El sensor no aparece en `sensores` y no hay lectura | `seco <= mojado` en la configuración: la conversión devuelve inválido | Corregir los valores para que `seco > mojado` |
+| `suelo` en `null` con la sonda conectada | El módulo no se alimenta desde GPIO 13 (por ejemplo VCC a 3.3 V), así que la lectura no cambia al conmutar y el ESP32 no puede distinguirlo de un pin al aire; o el AOUT no llega a GPIO 34 | Alimentar VCC del módulo desde D13 (GPIO 13) y GND a GND; comprobar con el log `sin sensor: ... (apagado / alimentado / ruido)` |
+| El sensor no aparece en `sensores` y no hay lectura | `seco <= mojado` en la configuración, o el electrodo no cambia la lectura entre apagado y encendido (cable cortado, GPIO 34 sin contacto) | Corregir los valores para que `seco > mojado`; el monitor muestra `suelo: sin sensor: el ADC no responde a la alimentación (a en reposo, b alimentado)` para verlo |
 | Lecturas erráticas que suben y bajan | Electrodo corroído, cable largo o masa deficiente | Limpiar/cambiar el electrodo, cable corto y GND común con el ESP32 |
 | El pin 34 no responde como salida | GPIO 34 es solo entrada | Usar otro GPIO para cualquier salida |
 
@@ -282,10 +289,10 @@ Mensajes tal como los escribe el firmware en el monitor serie (`idf.py monitor`)
 | Síntoma / mensaje | Causa probable | Solución |
 | --- | --- | --- |
 | `anemometro: gpio_install_isr_service: ESP_ERR_INVALID_STATE` | Otro componente ya instaló el servicio de interrupciones | Es inocuo: el firmware lo tolera y sigue |
-| `viento` siempre 0 con cazoletas girando | Reed desconectado, GPIO 25 mal cableado o imán fuera de alcance | Revisar señal y GND; acercar el imán al reed |
+| `viento` siempre 0 con cazoletas girando | Reed desconectado, GPIO 25 mal cableado o imán fuera de alcance (mientras no llegue ningún pulso el valor sale `null`, no 0) | Revisar señal y GND; acercar el imán al reed |
 | `viento` alto con el aire quieto | Ruido eléctrico, cable en corto o reed pegado | Cable apantallado y corto; probar el reed con un imán |
 | Racha menor que la velocidad actual | No debería ocurrir: la racha es el máximo de 5 muestras | Revisar la versión flasheada |
-| El bit del sensor aparece aunque no haya anemómetro | El firmware marca el anemómetro siempre: no puede distinguir “sin viento” de “desconectado” | Comprobar el valor en `viento`, no el bit |
+| `viento` y `racha` en `—` con el bit del anemómetro apagado | No ha llegado ningún pulso desde el arranque: el reed no está conectado o el imán no pasa cerca | Revisar GPIO 25, GND y el imán; al primer pulso aparece `anemometro: confirmado con el primer pulso` en el monitor |
 
 ### Fallos del bus I2C (afectan a BMP280 y BH1750 a la vez)
 
@@ -319,7 +326,7 @@ JSON que publica el firmware (cada 2 s) y que consume la web:
 
 ## Puesta en marcha y diagnóstico
 
-1. Conectar I2C (21/22), DHT11 (4), suelo (34 y 13) y anemómetro (25) con el ESP32 apagado.
+1. Conectar I2C (21/22), DHT11 (4), suelo (34 y 13) y anemómetro (25). Con el ESP32 encendido también se detectan: BMP280 y BH1750 contestan su dirección I2C en cada muestra, el suelo se comprueba en cada lectura y el anemómetro al primer pulso.
 2. Compilar y flashear; el monitor serie muestra `listo en GPIO …` por cada sensor que inicializa.
 3. Si un sensor no aparece, el campo `sensores` pierde su bit y la web muestra ese valor como `—`.
 4. Para ver la trama cruda: opciones dev en `http://localhost:3000/?dev=1` o el panel del ESP32 en `http://192.168.4.1/`.

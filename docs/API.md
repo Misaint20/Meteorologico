@@ -22,6 +22,7 @@ Todas las respuestas web son JSON salvo el SSE. Las del ESP32 son JSON salvo `/`
 | ESP32 | `GET /api/scan` | Redes Wi-Fi visibles. |
 | ESP32 | `POST /api/wifi` | Guardar credenciales STA y reconectar. |
 | ESP32 | `POST /api/ap` | Activar o apagar el punto de acceso. |
+| ESP32 | `POST /api/servidor` | Cambiar la URL de telemetría (la web TanStack). |
 | ESP32 | `OPTIONS /api/*` | Preflight CORS (`204`). |
 
 ## Objeto `Lectura`
@@ -53,7 +54,7 @@ Es lo que devuelve la web (nunca el ESP32 tal cual): el payload validado más me
 - `viento` va en **m/s** y `racha` en **km/h** (así los publica el firmware).
 - `recibidoEn`: hora de recepción en el servidor (modo `servidor`) o en el navegador (modo `directo`). En modo directo se conserva la hora de la primera vez que se vio una `seq`.
 - `origen`: siempre `"esp32"`.
-- `sensores`: máscara de bits — 1 temperatura, 2 presión, 4 humedad, 8 luz, 16 suelo.
+- `sensores`: máscara de bits — 1 BMP280 (temperatura y presión), 2 DHT11 (humedad), 4 BH1750 (luz), 8 suelo, 16 anemómetro. El anemómetro solo enciende su bit tras el primer pulso desde el arranque; sin él `viento` y `racha` van `null`.
 
 ---
 
@@ -317,11 +318,12 @@ Estado de red y AP; también es la firma que usa `/api/descubrir` para reconocer
   "ap_activo": true,
   "ap_ssid": "Meteo-3F7A",
   "ap_ip": "192.168.4.1",
+  "servidor": "http://192.168.1.100:3000/api/weather",
   "uptime": 3600
 }
 ```
 
-`ssid` y `ap_ssid` van escapados (`"` y `\`). Sin STA, `conectado` es `false`, `ip` puede ser `0.0.0.0` y `rssi` 0. Nunca devuelve 4xx.
+`ssid` y `ap_ssid` van escapados (`"` y `\`). `ap_ip` es la dirección real del punto de acceso (normalmente `192.168.4.1`; si aún no tiene IP se informa ese valor) y `ap_activo` es `true` siempre que el AP esté en uso, incluido el caso sin red guardada, donde no se puede apagar. `servidor` es la URL de telemetría vigente, tal como se cambió desde el panel (o el valor de `CONFIG_ESTACION_SERVER_URL` si nunca se cambió). Sin STA, `conectado` es `false`, `ip` puede ser `0.0.0.0` y `rssi` 0. Nunca devuelve 4xx.
 
 ## GET /api/scan
 
@@ -395,7 +397,47 @@ cuerpo invalido
 falta activo
 ```
 
+**400** — se intenta apagar el AP sin una red Wi-Fi guardada; cuerpo de texto:
+
+```
+guarda antes una red Wi-Fi
+```
+
 Apagar el AP no borra la configuración: al reiniciar vuelve al valor guardado.
+
+## POST /api/servidor
+
+Cambia el destino de la telemetría (la web TanStack) sin recompilar; queda en NVS y se aplica en la siguiente muestra (el contador de fallos se reinicia, así que se envía de inmediato).
+
+Cuerpo:
+
+```json
+{ "url": "http://192.168.1.50:3000/api/weather" }
+```
+
+La URL admite hasta 127 caracteres y **debe empezar por `http://`**: HTTPS necesitaría el bundle de certificados, que no cabe en la partición de la app.
+
+**200**
+
+```json
+{ "ok": true }
+```
+
+**400** — sin cuerpo, cuerpo ≥ 192 bytes, sin `url` o esquema distinto de `http://`; cuerpo de texto, no JSON:
+
+```
+cuerpo invalido
+```
+
+```
+falta url
+```
+
+```
+usa http://IP:puerto/ruta
+```
+
+**500** — NVS no aceptó el valor (`no se pudo guardar`). Mientras la URL siga siendo la de ejemplo (`http://192.168.1.100:3000/api/weather`) no se envía telemetría.
 
 ## OPTIONS /api/*
 
