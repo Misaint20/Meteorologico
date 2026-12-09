@@ -19,8 +19,12 @@ static portMUX_TYPE s_mux = portMUX_INITIALIZER_UNLOCKED;
 #define DHT11_INTENTOS 3
 #define DHT11_REPOSO_MS 20
 
-/* Un aviso por episodio, no uno cada 2 s. */
-static bool s_ya_aviso;
+/* La hoja de datos pide 20-40 us en alto antes de soltar la línea. */
+#define DHT11_IMPULSO_ALTO_US 30
+
+/* El aviso se repite ~1 vez por minuto, no cada 2 s. */
+#define DHT11_FALLOS_ENTRE_AVISOS 30
+static uint32_t s_fallos_seguidos;
 
 esp_err_t dht11_init(void) {
     gpio_config_t cfg = {
@@ -54,7 +58,9 @@ static esp_err_t leer_trama(uint8_t datos[5]) {
     gpio_set_direction(DHT11_GPIO, GPIO_MODE_OUTPUT);
     gpio_set_level(DHT11_GPIO, 0);
     vTaskDelay(pdMS_TO_TICKS(20));
+
     gpio_set_level(DHT11_GPIO, 1);
+    esp_rom_delay_us(DHT11_IMPULSO_ALTO_US);
     gpio_set_direction(DHT11_GPIO, GPIO_MODE_INPUT);
     gpio_set_pull_mode(DHT11_GPIO, GPIO_PULLUP_ONLY);
 
@@ -107,8 +113,8 @@ esp_err_t dht11_leer(float *humedad_pct, float *temperatura_c) {
             continue;
         }
 
-        if (s_ya_aviso) {
-            s_ya_aviso = false;
+        if (s_fallos_seguidos > 0) {
+            s_fallos_seguidos = 0;
             ESP_LOGI(TAG, "conectado: %.1f %% de humedad", datos[0] + datos[1] * 0.1f);
         }
 
@@ -118,10 +124,11 @@ esp_err_t dht11_leer(float *humedad_pct, float *temperatura_c) {
         return ESP_OK;
     }
 
-    if (!s_ya_aviso) {
-        s_ya_aviso = true;
-        ESP_LOGW(TAG, "sin respuesta en GPIO %d (%s): revisa alimentación y el pin de datos",
-                 DHT11_GPIO, esp_err_to_name(estado));
+    s_fallos_seguidos++;
+    if (s_fallos_seguidos == 1 || s_fallos_seguidos % DHT11_FALLOS_ENTRE_AVISOS == 0) {
+        ESP_LOGW(TAG, "sin respuesta en GPIO %d (%s) tras %lu fallos: revisa alimentación, "
+                      "pull-up y el pin de datos",
+                 DHT11_GPIO, esp_err_to_name(estado), (unsigned long)s_fallos_seguidos);
     }
     return estado;
 }

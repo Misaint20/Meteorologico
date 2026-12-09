@@ -13,7 +13,7 @@ Especificaciones tomadas del firmware (`central/main/sensors/*`, `main.c`, `Kcon
 | Sensor | Interfaz | Pines | Dirección / canal |
 | --- | --- | --- | --- |
 | BMP280 (presión y temperatura) | I2C | SDA 21 (D21), SCL 22 (D22) | `0x76` |
-| DHT11 (humedad del aire) | one-wire propio | GPIO 4 (D4) | — |
+| DHT11 (humedad del aire) | one-wire propio | GPIO 4 (D4), configurable | — |
 | BH1750 (luminosidad) | I2C | SDA 21 (D21), SCL 22 (D22) | `0x23` |
 | Suelo (resistivo) | ADC | señal GPIO 34 (D34), VCC conmutado GPIO 13 (D13) | ADC1_CH6 |
 | Anemómetro (reed) | pulso digital | GPIO 25 (D25) | — |
@@ -93,9 +93,10 @@ Con los cinco sensores conectados el campo vale `31`.
 
 **Configuración en el firmware** (`dht11.c`)
 
-- GPIO 4 en entrada con pull-up interno; para iniciar la trama se pone como salida y se tira a 0 durante 20 ms.
+- El pin es `CONFIG_ESTACION_DHT_GPIO` (menuconfig, por defecto 4). En entrada con pull-up interno; para iniciar la trama se pone como salida y se tira a 0 durante 20 ms.
 - La trama completa (respuesta y 40 bits) se lee dentro de una sección crítica, con sondeo del pin sin delays, para que el planificador y el Wi-Fi no alarguen los pulsos.
-- Cada muestra intenta la trama hasta 3 veces antes de darse por vencida, y el fallo se registra una sola vez en el monitor con el motivo (`ESP_ERR_TIMEOUT` o `ESP_ERR_INVALID_CRC`).
+- Antes de soltar la línea se conduce en alto ~30 us desde el propio ESP32.
+- Cada muestra intenta la trama hasta 3 veces antes de darse por vencida. El fallo se registra con su motivo (`ESP_ERR_TIMEOUT` o `ESP_ERR_INVALID_CRC`) al primer fallo y luego cada 30 fallos (~1 min).
 - Se valida el checksum; si no coincide se descarta la muestra y ese ciclo queda sin humedad.
 - El BMP280 tiene prioridad para la temperatura; el DHT11 solo la aporta si el BMP280 no responde.
 
@@ -104,7 +105,7 @@ Con los cinco sensores conectados el campo vale `31`.
 | Módulo | ESP32 |
 | --- | --- |
 | VCC (+) | 3V3 |
-| DATA / OUT | GPIO 4 |
+| DATA / OUT | GPIO 4 (o el que fije `CONFIG_ESTACION_DHT_GPIO`) |
 | GND (−) | GND |
 
 Los módulos de 3 pines ya incluyen la resistencia de pull-up de 10 kΩ. Con el sensor suelto de 4 pines hay que añadirla entre VCC y DATA.
@@ -259,7 +260,7 @@ Mensajes tal como los escribe el firmware en el monitor serie (`idf.py monitor`)
 | Síntoma / mensaje | Causa probable | Solución |
 | --- | --- | --- |
 | `dht11: checksum 0x3C != 0x2A` (`ESP_ERR_INVALID_CRC`) | Lectura demasiado seguida, cable largo o ruido en la línea | Leer como máximo 1 vez/s (el firmware ya usa 2 s), cable < 1 m y pull-up de 10 kΩ |
-| `sin respuesta en GPIO 4 (…)` en el monitor | Falta la resistencia de pull-up, sensor desconectado o alimentado a 5 V sin adaptar la señal | Añadir pull-up a 3.3 V entre VCC y DATA, revisar el pin 4 |
+| `sin respuesta en GPIO 4 (…)` en el monitor | Falta la resistencia de pull-up, sensor desconectado, alimentado a 5 V sin adaptar la señal o pin dañado | Añadir pull-up a 3.3 V entre VCC y DATA. Si con otro sensor pasa lo mismo, cambia `CONFIG_ESTACION_DHT_GPIO` a otro GPIO libre (por ejemplo 27) y prueba ahí |
 | `humedad` en `null` y el bit 2 sin activarse | El módulo no habla el protocolo one-wire del DHT11 (por ejemplo AHT20, SHT31 o SHT21, que son I2C en 0x38/0x44/0x45) | Comprobar la serigrafía del módulo; solo DHT11/DHT22/AM2302 usan este cableado |
 | `humedad` fija en un valor alto o en 0 | Sensor saturado por condensación o degradado | Secarlo, evitar niebla directa y sustituirlo si no recupera |
 | La temperatura no cambia aunque falle el DHT11 | Es normal: el BMP280 tiene prioridad y el DHT11 solo cubre su ausencia | Nada que corregir |

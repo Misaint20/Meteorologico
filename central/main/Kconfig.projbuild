@@ -44,6 +44,13 @@ menu "Estación meteorológica"
         help
             Mínimo 8 caracteres; si se deja más corta el punto de acceso se abre sin clave.
 
+    config ESTACION_DHT_GPIO
+        int "GPIO del DHT11 (humedad del aire)"
+        default 4
+        range 0 39
+        help
+            GPIO de datos del DHT11. Por defecto 4 (D4).
+
     config ESTACION_SUELO_SECO
         int "Lectura ADC del suelo en seco"
         default 3200
